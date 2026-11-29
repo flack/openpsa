@@ -443,6 +443,9 @@ class midcom_helper_metadata
     public function lock() : bool
     {
         midcom::get()->auth->require_do('midgard:update', $this->__object);
+        if (midcom::get()->config->get('metadata_lock_timeout') <= 0) {
+            return true;
+        }
         return $this->__object->lock();
     }
 

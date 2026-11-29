@@ -110,4 +110,19 @@ class metadataTest extends openpsa_testcase
             ['publisher', 'cda8160834f7502bcdb71537c2772cc6'],
         ];
     }
+
+    public function testLock_disabled()
+    {
+        $topic = $this->create_object(midcom_db_topic::class);
+        $timeout = midcom::get()->config->get('metadata_lock_timeout');
+        midcom::get()->config->set('metadata_lock_timeout', 0);
+
+        midcom::get()->auth->request_sudo('midcom.core');
+        $this->assertTrue($topic->metadata->lock());
+        midcom::get()->auth->drop_sudo();
+
+        midcom::get()->config->set('metadata_lock_timeout', $timeout);
+        $topic->refresh();
+        $this->assertEquals(0, $topic->metadata->locked);
+    }
 }
