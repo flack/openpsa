@@ -83,13 +83,34 @@ class midcom_config_test
             try {
                 $class = $config->get_backend_class();
                 new $class(new midcom_db_topic, $config);
-                $this->add("MidCOM RCS", self::OK, $class);
+                if (   is_a($class, midcom_services_rcs_backend_git::class, true)
+                    && $error = $this->check_git_repo($config->get_rootdir())) {
+                    $this->add("MidCOM RCS", self::ERROR, $error);
+                } else {
+                    $this->add("MidCOM RCS", self::OK, $class);
+                }
             } catch (midcom_error $e) {
                 $this->add("MidCOM RCS", self::ERROR, $e->getMessage());
             }
         } else {
             $this->add("MidCOM RCS", self::WARNING, "The MidCOM RCS service is disabled.");
         }
+    }
+
+    /**
+     * Returns an error message if .git exists, but is not a working repository
+     */
+    private function check_git_repo(string $root) : ?string
+    {
+        if (!file_exists($root . '/.git')) {
+            // will be initialized on first use
+            return null;
+        }
+        exec('git --git-dir=' . escapeshellarg($root . '/.git') . ' rev-parse --git-dir 2>&1', $output, $status);
+        if ($status !== 0) {
+            return htmlspecialchars(implode(' ', $output));
+        }
+        return null;
     }
 
     private function check_php()
