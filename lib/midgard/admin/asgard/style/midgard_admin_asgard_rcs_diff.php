@@ -22,8 +22,7 @@ echo $data['rcs_toolbar_2']->render();
 
 <?php
 foreach ($data['diff'] as $attribute => $values) {
-    // Three fold fallback in localization
-    echo "<dt>" . $data['handler']->translate($attribute) . "</dt>\n";
+    echo "<dt>" . $values['title'] . "</dt>\n";
     echo "    <dd>" . $values['diff'] . "</dd>\n";
 }
 

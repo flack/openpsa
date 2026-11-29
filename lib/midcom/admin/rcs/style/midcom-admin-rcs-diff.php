@@ -20,7 +20,7 @@ echo $data['rcs_toolbar_2']->render();
 
 <?php
 foreach ($data['diff'] as $attribute => $values) {
-    echo "<dt>" . $data['handler']->translate($attribute) . "</dt>\n";
+    echo "<dt>" . $values['title'] . "</dt>\n";
     echo "    <dd>\n";
     echo $values['diff'];
     echo "    </dd>\n";

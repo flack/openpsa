@@ -7,6 +7,7 @@
 
 use Symfony\Component\HttpFoundation\Request;
 use midcom\datamanager\schemabuilder;
+use midcom\datamanager\schemadb;
 use midcom\datamanager\datamanager;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -37,6 +38,14 @@ abstract class midcom_services_rcs_handler extends midcom_baseclasses_components
     protected function load_object(string $guid) : midcom_core_dbaobject
     {
         return midcom::get()->dbfactory->get_object_by_guid($guid);
+    }
+
+    /**
+     * Get the schemadb used to render revision previews and diffs
+     */
+    protected function get_schemadb() : schemadb
+    {
+        return (new schemabuilder($this->object))->create(null);
     }
 
     /**
@@ -203,7 +212,7 @@ abstract class midcom_services_rcs_handler extends midcom_baseclasses_components
             throw new midcom_error_notfound("One of the revisions {$revision1} or {$revision2} does not exist.");
         }
 
-        $data['diff'] = array_filter($this->backend->get_diff($revision1, $revision2), function($value, $key) {
+        $data['diff'] = array_filter($this->backend->get_diff($revision1, $revision2, $this->get_schemadb()), function($value, $key) {
             return array_key_exists('diff', $value)
                 && !is_array($value['diff'])
                 && midcom_services_rcs::is_field_showable($key);
@@ -257,13 +266,10 @@ abstract class midcom_services_rcs_handler extends midcom_baseclasses_components
         }
 
         $data['preview'] = array_filter($this->backend->get_revision($revision), function ($value, $key) {
-            return !is_array($value)
-                && !in_array($value, ['', '0000-00-00'])
-                && midcom_services_rcs::is_field_showable($key);
+            return !is_array($value) && midcom_services_rcs::is_field_showable($key);
         }, ARRAY_FILTER_USE_BOTH);
 
-        $schemadb = (new schemabuilder($this->object))->create(null);
-        $data['datamanager'] = (new datamanager($schemadb))
+        $data['datamanager'] = (new datamanager($this->get_schemadb()))
             ->set_defaults($data['preview'])
             ->set_storage(new $this->object->__midcom_class_name__);
 

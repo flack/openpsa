@@ -8,6 +8,7 @@
 
 use Symfony\Component\HttpFoundation\Response;
 use midgard\portable\api\error\exception as mgd_exception;
+use midcom\datamanager\schemadb;
 
 /**
  * Simple styling class to make html out of diffs and get a simple way
@@ -35,6 +36,14 @@ class midgard_admin_asgard_handler_object_rcs extends midcom_services_rcs_handle
             }
             throw $e;
         }
+    }
+
+    protected function get_schemadb() : schemadb
+    {
+        $config = midcom_baseclasses_components_configuration::get('midgard.admin.asgard', 'config');
+        $schema_helper = new midgard_admin_asgard_schemadb($this->object, $config);
+        $schema_helper->add_rcs_field = false;
+        return $schema_helper->create(null);
     }
 
     protected function get_object_url() : string

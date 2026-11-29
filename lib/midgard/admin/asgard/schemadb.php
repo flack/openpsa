@@ -21,6 +21,8 @@ class midgard_admin_asgard_schemadb extends schemabuilder
 
     public bool $add_copy_fields = false;
 
+    public bool $add_rcs_field = true;
+
     public function __construct(midcom_core_dbaobject $object, midcom_helper_configuration $config)
     {
         parent::__construct($object);
@@ -39,7 +41,9 @@ class midgard_admin_asgard_schemadb extends schemabuilder
 
         parent::process_type($type, $type_fields);
 
-        $this->_add_rcs_field();
+        if ($this->add_rcs_field) {
+            $this->_add_rcs_field();
+        }
 
         if ($this->add_copy_fields) {
             $this->_add_copy_fields();
@@ -49,6 +53,7 @@ class midgard_admin_asgard_schemadb extends schemabuilder
         }
         $this->schema['templates']['view'] = \midcom\datamanager\template\view::class;
         $this->schema['templates']['form'] = \midcom\datamanager\template\form::class;
+        $this->schema['templates']['plaintext'] = \midcom\datamanager\template\plaintext::class;
     }
 
     protected function add_string_field(string $key, string $type)

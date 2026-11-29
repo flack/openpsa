@@ -8,6 +8,7 @@
 
 use midcom\datamanager\datamanager;
 use midcom\datamanager\schemabuilder;
+use midcom\datamanager\schemadb;
 
 /**
  * @package midcom.services.rcs
@@ -101,33 +102,37 @@ abstract class midcom_services_rcs_backend
     /**
      * Get a html diff between two versions.
      */
-    public function get_diff(string $oldest_revision, string $latest_revision) : array
+    public function get_diff(string $from_revision, string $to_revision, ?schemadb $schemadb = null) : array
     {
-        $oldest = $this->get_revision($oldest_revision);
-        $newest = $this->get_revision($latest_revision);
-        $oldest_version = $this->history->get($oldest_revision)['version'] ?? $oldest_revision;
-        $latest_version = $this->history->get($latest_revision)['version'] ?? $latest_revision;
+        $from = $this->get_revision($from_revision);
+        $to = $this->get_revision($to_revision);
+        $from_version = $this->history->get($from_revision)['version'] ?? $from_revision;
+        $to_version = $this->history->get($to_revision)['version'] ?? $to_revision;
+        $schemadb ??= (new schemabuilder($this->object))->create(null);
 
         $return = [];
 
-        $dm = new datamanager((new schemabuilder($this->object))->create(null));
-        $oldest_dm = $dm
-            ->set_defaults($oldest)
+        $dm = new datamanager($schemadb);
+        $from_dm = $dm
+            ->set_defaults($from)
             ->set_storage(new $this->object->__midcom_class_name__)
             ->render('plaintext');
-        $newest_dm = $dm
-            ->set_defaults($newest)
+        $to_dm = $dm
+            ->set_defaults($to)
             ->set_storage(new $this->object->__midcom_class_name__)
             ->render('plaintext');
+        $fields = $dm->get_schema()->get('fields');
+        $dm_renderer = $dm->get_renderer();
 
-        foreach ($oldest_dm as $attribute => $oldest_value) {
-            if (is_array($oldest_value)) {
+        foreach ($from_dm as $attribute => $from_value) {
+            if (is_array($from_value)) {
                 continue;
             }
 
             $entry = [
-                'old' => $oldest_value,
-                'new' => $newest_dm[$attribute] ?? ''
+                'title' => $dm_renderer->humanize($fields[$attribute]['title'] ?: $attribute),
+                'old' => $from_value,
+                'new' => $to_dm[$attribute] ?? ''
             ];
 
             if ($entry['old'] != $entry['new']) {
@@ -135,8 +140,8 @@ abstract class midcom_services_rcs_backend
                 $lines2 = explode("\n", $entry['new']);
 
                 $renderer = new Diff_Renderer_Html_SideBySide([
-                    'old' => $oldest_version,
-                    'new' => $latest_version
+                    'old' => $from_version,
+                    'new' => $to_version
                 ]);
 
                 $diff = new Diff($lines1, $lines2);
