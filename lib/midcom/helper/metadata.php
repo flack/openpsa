@@ -152,12 +152,18 @@ class midcom_helper_metadata
     }
 
     /**
-     * Frontend for setting a single metadata option
+     * Set a single metadata option and save the object right away (if it already exists).
+     *
+     * To only change the value in memory, use the magic setter instead
      */
     public function set(string $key, $value) : bool
     {
         // Store the RCS mode
         $rcs_mode = $this->__object->_use_rcs;
+        if (in_array($key, ['approver', 'approved'])) {
+            // Prevent approval changes from creating new revisions
+            $this->__object->_use_rcs = false;
+        }
 
         if ($return = $this->_set_property($key, $value)) {
             if ($this->__object->guid) {
@@ -174,7 +180,7 @@ class midcom_helper_metadata
 
     public function __set($key, $value)
     {
-        $this->set($key, $value);
+        $this->_set_property($key, $value);
     }
 
     /**
@@ -200,11 +206,6 @@ class midcom_helper_metadata
         if (in_array($key, $this->field_config['readonly'])) {
             midcom_connection::set_error(MGD_ERR_ACCESS_DENIED);
             return false;
-        }
-
-        if (in_array($key, ['approver', 'approved'])) {
-            // Prevent lock changes from creating new revisions
-            $this->__object->_use_rcs = false;
         }
 
         if (in_array($key, $this->field_config['timebased'])) {

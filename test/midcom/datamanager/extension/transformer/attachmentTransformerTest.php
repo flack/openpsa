@@ -99,6 +99,36 @@ class attachmentTransformerTest extends openpsa_testcase
         $this->assertSame('stored title', $transformer->reverseTransform($input)->title);
     }
 
+    public function test_reverseTransform_does_not_persist_score()
+    {
+        $topic = $this->create_object(\midcom_db_topic::class);
+        midcom::get()->auth->request_sudo('midcom.datamanager');
+        $att = $topic->create_attachment('test.txt', 'test', 'text/plain');
+        midcom::get()->auth->drop_sudo();
+
+        $transformer = new attachmentTransformer([
+            'show_description' => false,
+            'show_title' => true,
+            'sortable' => true
+        ]);
+
+        $input = [
+            'title' => 'test',
+            'identifier' => $att->guid,
+            'file' => null,
+            'object' => $att,
+            'score' => 5
+        ];
+
+        midcom::get()->auth->request_sudo('midcom.datamanager');
+        $result = $transformer->reverseTransform($input);
+        midcom::get()->auth->drop_sudo();
+        $this->assertSame(5, $result->metadata->score);
+
+        $stored = new \midcom_db_attachment($att->guid);
+        $this->assertSame(0, $stored->metadata->score);
+    }
+
     public function test_upload()
     {
         $transformer = $this->get_transformer();
