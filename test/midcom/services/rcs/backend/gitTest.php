@@ -44,4 +44,30 @@ class gitTest extends openpsa_testcase
 
         $this->assertCount(1, $backend->get_history()->all());
     }
+
+    public function test_get_history_uncommitted()
+    {
+        $class = str_replace('\\', '', __CLASS__);
+        $tmpdir = OPENPSA2_UNITTEST_OUTPUT_DIR . '/' . $class . '_uncommitted';
+        if (!file_exists($tmpdir)) {
+            mkdir($tmpdir);
+        }
+
+        $config = new midcom_config;
+        $config->set('midcom_services_rcs_enable', true);
+        $config->set('midcom_services_rcs_root', $tmpdir);
+        $config = new midcom_services_rcs_config($config);
+
+        $topic = $this->create_object(midcom_db_topic::class, ['_use_rcs' => false]);
+        $backend = new midcom_services_rcs_backend_git($topic, $config);
+
+        // File exists on disk, but has never been committed
+        // (can happen in case of concurrency issues, hardware failures etc.)
+        $writer = function () {
+            $this->write_object($this->generate_filename());
+        };
+        $writer->call($backend);
+
+        $this->assertEquals([], $backend->get_history()->all());
+    }
 }

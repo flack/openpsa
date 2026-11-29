@@ -53,7 +53,8 @@ class midcom_services_rcs_backend_git extends midcom_services_rcs_backend
         $total = count($lines);
         $revisions = [];
 
-        for ($i = 0; $i < $total; $i += 6) {
+        // Each entry has 5 lines (plus a blank separator)
+        for ($i = 0; $i + 4 < $total; $i += 6) {
             [$user, $ip] = explode('@', $lines[$i + 1], 2);
             $stat = preg_replace('/.*?\d file changed/', '', $lines[$i + 4]);
             $stat = preg_replace('/, (\d+) .+?tions?\(([\+\-])\)/', '$2$1 ', $stat);
