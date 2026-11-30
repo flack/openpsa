@@ -49,9 +49,15 @@ abstract class midcom_services_rcs_backend
 
     protected function read_handle(string $command) : array
     {
-        $fh = popen($command, "r");
-        $output = stream_get_contents($fh);
-        pclose($fh);
+        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($process);
+        if ($error !== '') {
+            debug_add("Command '{$command}' wrote to stderr: " . trim($error), MIDCOM_LOG_ERROR);
+        }
         return explode("\n", $output);
     }
 
