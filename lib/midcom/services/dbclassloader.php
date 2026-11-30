@@ -6,7 +6,7 @@
  * @license http://www.gnu.org/licenses/lgpl.html GNU Lesser General Public License
  */
 
-use Doctrine\Common\Util\ClassUtils;
+use Doctrine\ORM\Proxy\DefaultProxyClassNameResolver;
 
 /**
  * <b>How to write database class definitions:</b>
@@ -113,7 +113,7 @@ class midcom_services_dbclassloader
         static $dba_classes_by_mgdschema = [];
 
         if (is_object($classname)) {
-            $classname = ClassUtils::getClass($classname);
+            $classname = DefaultProxyClassNameResolver::getClass($classname);
         }
 
         if (!array_key_exists($classname, $dba_classes_by_mgdschema)) {

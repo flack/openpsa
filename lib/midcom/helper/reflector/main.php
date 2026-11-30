@@ -8,7 +8,7 @@
 
 use midgard\portable\storage\connection;
 use midgard\portable\api\mgdobject;
-use Doctrine\Common\Util\ClassUtils;
+use Doctrine\ORM\Proxy\DefaultProxyClassNameResolver;
 
 /**
  * The Grand Unified Reflector
@@ -401,7 +401,7 @@ class midcom_helper_reflector extends midgard_reflection_property
             throw new midcom_error('Class name must not be empty');
         }
 
-        $classname = ClassUtils::getRealClass($classname);
+        $classname = (new DefaultProxyClassNameResolver)->resolveClassName($classname);
 
         if (!isset($cached[$classname])) {
             $class_instance ??= new $classname();
