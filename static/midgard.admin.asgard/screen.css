@@ -576,7 +576,7 @@ p
 }
 
 #container #toolbar ul li a,
-#container #toolbar ul li abbr,
+#container #toolbar ul li.disabled > *,
 #container #toolbar ul li button
 {
   display: inline-block;
@@ -586,10 +586,11 @@ p
     margin: 0 .2em .4em 0;
 }
 
-#container #toolbar ul li abbr
+#container #toolbar ul li.disabled > *
 {
   background-color: #D3D7CF;
   border: none;
+  text-decoration: none;
 }
 
 #container #toolbar ul li img
@@ -622,14 +623,6 @@ p
 {
     background-color: white;
     text-decoration: none
-}
-
-#container #toolbar ul li a.disabled,
-#container #toolbar ul li a.disabled:hover
-{
-    background-color: transparent;
-    color: #555;
-    cursor: not-allowed
 }
 
 #container #toolbar ul li
