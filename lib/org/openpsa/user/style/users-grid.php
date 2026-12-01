@@ -5,7 +5,8 @@ $grid->set_option('scroll', 1)
     ->set_option('height', 600)
     ->set_option('viewrecords', true)
     ->set_option('url', $data['provider_url'])
-    ->set_option('sortname', 'index_lastname');
+    ->set_option('sortname', 'index_lastname')
+    ->enable_filter_toolbar();
 
 if (isset($data['group'])) {
     $grid->set_option('caption', $data['l10n']->get('members'));
@@ -23,9 +24,6 @@ if (empty($data['group'])) {
 ?>
 <div class="org_openpsa_user full-width fill-height">
 <?php $grid->render(); ?>
-<script type="text/javascript">
-$('#<?php echo $grid->get_identifier(); ?>').jqGrid('filterToolbar');
-</script>
 </div>
 
 <?php

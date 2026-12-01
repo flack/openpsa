@@ -13,7 +13,8 @@ if ($data['show_status_controls']) {
 $footer_data = ['task' => $data['l10n']->get('totals')];
 
 $grid = $data['provider']->get_grid($grid_id);
-$grid->set_option('loadonce', true)
+$grid->enable_filter_toolbar()
+->set_option('loadonce', true)
 ->set_option('grouping', true)
 ->set_option('groupingView', [
     'groupField' => [$grouping],
@@ -41,10 +42,10 @@ if ($data['view_identifier'] != 'my_tasks') {
         $grid->set_column('status', $data['l10n']->get('status'), 'width: 100, classes: "ui-ellipsis"', 'float');
     }
     $grid->set_column('manager', $data['l10n']->get('manager'), 'width: 60, classes: "ui-ellipsis"', 'string')
-        ->set_column('start', $data['l10n']->get('start'), 'width: 80, formatter: "date", align: "right", fixed: true')
-        ->set_column('end', $data['l10n']->get('end'), 'width: 80, formatter: "date", align: "right", fixed: true');
+        ->set_column('start', $data['l10n']->get('start'), 'template: "date", searchoptions: {sopt: ["ge"]}')
+        ->set_column('end', $data['l10n']->get('end'), 'template: "date", searchoptions: {sopt: ["le"]}');
 } else {
-    $grid->set_column('end', $data['l10n']->get('deadline'), 'width: 80, formatter: "date", align: "right", fixed: true')
+    $grid->set_column('end', $data['l10n']->get('deadline'), 'template: "date", searchoptions: {sopt: ["le"]}')
         ->set_column('status', $data['l10n']->get('status'), 'width: 100, classes: "ui-ellipsis"', 'float');
 }
 $grid->set_column('planned_hours', $data['l10n']->get('planned hours'), 'width: 55, template: "number", summaryType:"sum", fixed: true')
@@ -70,6 +71,4 @@ midcom_grid_footer.set_field('&(grid_id);', 'planned_hours', 'sum');
 midcom_grid_footer.set_field('&(grid_id);', 'reported_hours', 'sum');
 midcom_grid_footer.set_field('&(grid_id);', 'invoiced_hours', 'sum');
 midcom_grid_footer.set_field('&(grid_id);', 'reported', 'sum');
-
-$('#&(grid_id);').jqGrid('filterToolbar');
 </script>

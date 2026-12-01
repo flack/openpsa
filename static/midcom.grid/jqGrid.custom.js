@@ -26,6 +26,42 @@ $.extend(true, $.jgrid.cmTemplate, {
                 return ' title="' + rdata['index_' + cm.name] + '"';
             }
         }
+    },
+    /*
+     * Date column (raw data in Y-m-d) with a datepicker in the filter toolbar.
+     * Filtering is done on the parsed date values, so the operator can be any of
+     * eq, ne, lt, le, gt, ge. Override it in the column with e.g. searchoptions: {sopt: ["ge"]}
+     * (specifying more than one operator is not supported)
+     */
+    date: {
+        formatter: 'date',
+        sorttype: 'date',
+        align: 'right',
+        fixed: true,
+        width: 80,
+        searchoptions: {
+            sopt: ['eq'],
+            dataInit: function(element) {
+                if (typeof $.fn.datepicker !== 'function') {
+                    return;
+                }
+                // in the filter toolbar, this is the grid's table element
+                const grid = this && this.p ? $(this) : $(element).closest('.ui-jqgrid').find('table.ui-jqgrid-btable').first(),
+                    // jqGrid's display format uses PHP date() syntax, datepicker has its own
+                    format_map = {d: 'dd', j: 'd', m: 'mm', n: 'm', Y: 'yy', y: 'y', D: 'D', l: 'DD', M: 'M', F: 'MM'},
+                    newformat = grid.jqGrid('getGridRes', 'formatter.date.newformat') || 'Y-m-d';
+
+                $(element).datepicker({
+                    dateFormat: newformat.replace(/[djmnYyDlMF]/g, char => format_map[char]),
+                    changeYear: true,
+                    onSelect: function() {
+                        if (grid.length && typeof grid[0].triggerToolbar === 'function') {
+                            grid[0].triggerToolbar();
+                        }
+                    }
+                });
+            }
+        }
     }
 });
 

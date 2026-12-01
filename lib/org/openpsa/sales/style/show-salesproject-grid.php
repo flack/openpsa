@@ -77,7 +77,7 @@ foreach ($data['salesprojects'] as $salesproject) {
 <div class="org_openpsa_sales full-width crop-height <?php echo $data['mode']; ?>">
 <?php
 $grid
-    ->set_column('created', $data['l10n']->get('created'), 'width: 95, align: "right", formatter: "date", fixed: true')
+    ->set_column('created', $data['l10n']->get('created'), 'template: "date", width: 95, searchoptions: {sopt: ["ge"]}')
     ->set_column('title', $data['l10n']->get('title'), 'width: 100, classes: "ui-ellipsis"', 'string');
 if ($data['mode'] != 'customer') {
     $grid->set_column('customer', $data['l10n']->get('customer'), 'width: 80, classes: "ui-ellipsis"', 'string');
@@ -94,7 +94,8 @@ $grid->set_column('profit', $data['l10n']->get('profit'), 'width: 60, summaryTyp
 
 $grid->set_option('scroll', 1)
     ->set_option('loadonce', true)
-    ->set_option('sortname', 'index_title');
+    ->set_option('sortname', 'index_title')
+    ->enable_filter_toolbar();
 
 $grid->set_option('grouping', true)
     ->set_option('groupingView', [
@@ -124,8 +125,6 @@ $filename = preg_replace('/[^a-z0-9-]/i', '_', $filename);
 </button>
 
 <script type="text/javascript">
-
-$('#&(grid_id);').jqGrid('filterToolbar');
 
 midcom_grid_csv.add({
     id: '&(grid_id);',

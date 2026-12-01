@@ -70,7 +70,7 @@ $export_fields = [
     'index_reporter' => $data['l10n']->get('person')
 ];
 
-$data['grid']->set_column('date', $data['l10n']->get('date'), "width: 80, align: 'right', formatter: 'date', fixed: true")
+$data['grid']->set_column('date', $data['l10n']->get('date'), "template: 'date'")
     ->set_column('reporter', $data['l10n']->get('person'), "width: 80, classes: 'ui-ellipsis'", 'string');
 
 if ($data['mode'] != 'task') {
@@ -90,7 +90,8 @@ if ($data['mode'] == 'invoice') {
     $data['grid']->set_select_column('category', $data['l10n']->get('category'), "width: 50, hidden: true", $categories);
     $data['grid']->set_column('invoice', $data['l10n']->get('invoice'), "width: 50, align: 'center'", 'number');
 }
-$data['grid']->set_option('loadonce', true)
+$data['grid']->enable_filter_toolbar()
+    ->set_option('loadonce', true)
     ->set_option('sortname', 'date')
     ->set_option('sortorder', 'desc')
     ->set_option('multiselect', true)
@@ -152,5 +153,4 @@ $('body').on('dialogdeleted', '[data-dialog="delete"]', function(e, message) {
     $('#&(grid_id);').jqGrid('delRowData', row_id);
     $('#&(grid_id);').trigger('reloadGrid');
 });
-$('#&(grid_id);').jqGrid('filterToolbar');
 </script>

@@ -70,6 +70,8 @@ class grid
      */
     private string $_prepend_js = '';
 
+    private bool $filter_toolbar = false;
+
     /**
      * Adds the necessary javascript & css files for jqgrid
      */
@@ -193,6 +195,17 @@ class grid
         return $this;
     }
 
+    /**
+     * Show the search toolbar below the column headers
+     */
+    public function enable_filter_toolbar() : self
+    {
+        // used by the date column template
+        midcom::get()->head->enable_jquery_ui(['datepicker']);
+        $this->filter_toolbar = true;
+        return $this;
+    }
+
     public function add_pager(int $rows_per_page = 30) : self
     {
         $this->set_option('pager', '#p_' . $this->_identifier);
@@ -294,6 +307,9 @@ class grid
         if ($this->_footer_data) {
             $format = json_encode($this->format_footer);
             $string .= 'jQuery("#' . $this->_identifier . '").jqGrid("footerData", "set", ' . json_encode($this->_footer_data) . ", " . $format . ");\n";
+        }
+        if ($this->filter_toolbar) {
+            $string .= 'jQuery("#' . $this->_identifier . '").jqGrid("filterToolbar");' . "\n";
         }
 
         $string .= '//]]></script>';
