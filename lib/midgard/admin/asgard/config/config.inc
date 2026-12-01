@@ -57,7 +57,6 @@
 'midgard_types_model' => 'exclude', // Either 'exclude' or 'include'
 'midgard_types' => '',              // List of types, imploded and wrapped (e.g. |midgard_article|,|midgard_topic|)
 'midgard_types_regexp' => '',       // Perl-styled regular expression
-'last_visited_size' => 20,
 'max_navigation_entries' => 100,
 
 // Welcome page
