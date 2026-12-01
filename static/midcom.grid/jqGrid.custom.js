@@ -68,6 +68,7 @@ $.extend(true, $.jgrid.cmTemplate, {
 $.jgrid.defaults = $.extend($.jgrid.defaults, midcom_jqgrid_presets);
 $.jgrid.search.searchOnEnter = false;
 $.jgrid.search.defaultSearch = 'cn';
+$.jgrid.search.loadFilterDefaults = false;
 
 const midcom_grid_resize = {
     containment: '#content-text',
