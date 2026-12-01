@@ -312,7 +312,7 @@ class deliverableTest extends openpsa_testcase
 
     public function tearDown() : void
     {
-        self::delete_linked_objects('org_openpsa_sales_salesproject_deliverable_dba', 'salesproject', self::$_salesproject->id);
+        self::delete_linked_objects(org_openpsa_sales_salesproject_deliverable_dba::class, 'salesproject', self::$_salesproject->id);
         parent::tearDown();
     }
 }

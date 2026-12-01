@@ -116,7 +116,7 @@ class itemTest extends openpsa_testcase
 
     public function tearDown() : void
     {
-        self::delete_linked_objects('org_openpsa_invoices_invoice_item_dba', 'invoice', self::$_invoice->id);
+        self::delete_linked_objects(org_openpsa_invoices_invoice_item_dba::class, 'invoice', self::$_invoice->id);
         parent::tearDown();
     }
 }

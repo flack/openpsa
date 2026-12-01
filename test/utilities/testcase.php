@@ -375,8 +375,6 @@ abstract class openpsa_testcase extends TestCase
         $results = $qb->execute();
 
         foreach ($results as $result) {
-            $result->_use_rcs = false;
-            $result->delete();
             $result->purge();
         }
         midcom::get()->auth->drop_sudo();
@@ -384,21 +382,8 @@ abstract class openpsa_testcase extends TestCase
 
     public function reset_server_vars()
     {
-        if (isset($_SERVER['REQUEST_METHOD'])) {
-            unset($_SERVER['REQUEST_METHOD']);
-        }
-        if (!empty($_POST)) {
-            $_POST = [];
-        }
-        if (!empty($_FILES)) {
-            $_FILES = [];
-        }
-        if (!empty($_GET)) {
-            $_GET = [];
-        }
-        if (!empty($_REQUEST)) {
-            $_REQUEST = [];
-        }
+        unset($_SERVER['REQUEST_METHOD']);
+        $_POST = $_FILES = $_GET = $_REQUEST = [];
     }
 
     public function tearDown() : void

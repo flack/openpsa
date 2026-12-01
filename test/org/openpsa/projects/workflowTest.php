@@ -175,8 +175,8 @@ class workflowTest extends openpsa_testcase
 
     public function tearDown() : void
     {
-        self::delete_linked_objects('org_openpsa_projects_task_status_dba', 'task', self::$_task->id);
-        self::delete_linked_objects('org_openpsa_projects_task_status_dba', 'task', self::$_project->id);
+        self::delete_linked_objects(org_openpsa_projects_task_status_dba::class, 'task', self::$_task->id);
+        self::delete_linked_objects(org_openpsa_projects_task_status_dba::class, 'task', self::$_project->id);
 
         self::$_task->status = 0;
         self::$_task->manager = self::$_user->id;
