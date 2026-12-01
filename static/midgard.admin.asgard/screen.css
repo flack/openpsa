@@ -632,6 +632,74 @@ p
     cursor: not-allowed
 }
 
+#container #toolbar ul li
+{
+    position: relative;
+}
+
+#container #toolbar ul li:has(> ul.submenu) > a::after
+{
+    content: '\25BE';
+    margin-left: .2em;
+    opacity: .5;
+}
+
+#container #toolbar ul.submenu
+{
+    display: block;
+    visibility: hidden;
+    transition: visibility 0s linear .7s;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 100;
+    margin-top: -.4em;
+    padding: .4em;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+
+#container #toolbar ul li:hover > ul.submenu
+{
+    visibility: visible;
+}
+
+#container #toolbar ul:has(> li:hover) ul.submenu
+{
+    transition: none;
+}
+
+#container #toolbar ul.submenu li
+{
+    display: block;
+}
+
+#container #toolbar ul.submenu li > a,
+#container #toolbar ul.submenu li > abbr,
+#container #toolbar ul.submenu li > span
+{
+    display: block;
+    margin: 0;
+    padding: 4px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+#container #toolbar ul.submenu li > span
+{
+    background-color: #D3D7CF;
+}
+
+#container #toolbar ul.submenu li a
+{
+    background-color: transparent;
+}
+
+#container #toolbar ul.submenu li a:hover
+{
+    background-color: white;
+}
+
 #breadcrumb
 {
   color: #663;

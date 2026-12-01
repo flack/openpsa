@@ -13,6 +13,8 @@
  */
 class midgard_admin_asgard_toolbar extends midcom_helper_toolbar_view
 {
+    private ?midcom_helper_toolbar $create_menu = null;
+
     private function _generate_url(string $action, midcom_core_dbaobject $object) : string
     {
         return '__mfa/asgard/object/' . $action . '/' . $object->guid . '/';
@@ -78,6 +80,7 @@ class midgard_admin_asgard_toolbar extends midcom_helper_toolbar_view
 
         if ($object->can_do('midgard:create')) {
             // Find out what types of children the object can have and show create buttons for them
+            $create_buttons = [];
             $child_types = $data['tree_reflector']->get_child_classes();
             foreach ($child_types as $type) {
                 $display_button = true;
@@ -124,10 +127,24 @@ class midgard_admin_asgard_toolbar extends midcom_helper_toolbar_view
                     continue;
                 }
 
-                $buttons[] = [
+                $create_buttons[] = [
                     MIDCOM_TOOLBAR_URL => $this->_generate_url('create/' . $type, $object),
-                    MIDCOM_TOOLBAR_LABEL => sprintf(midcom::get()->i18n->get_string('create %s', 'midcom'), midgard_admin_asgard_plugin::get_type_label($type)),
+                    MIDCOM_TOOLBAR_LABEL => midgard_admin_asgard_plugin::get_type_label($type),
                     MIDCOM_TOOLBAR_GLYPHICON => $data['tree_reflector']->get_create_icon($type),
+                ];
+            }
+            if (!empty($create_buttons)) {
+                $this->create_menu = new midcom_helper_toolbar('midcom_toolbar submenu');
+                $this->create_menu->add_items($create_buttons);
+                $buttons[] = [
+                    MIDCOM_TOOLBAR_URL => '#',
+                    MIDCOM_TOOLBAR_LABEL => midcom::get()->i18n->get_string('create', 'midcom'),
+                    MIDCOM_TOOLBAR_GLYPHICON => 'plus',
+                    MIDCOM_TOOLBAR_OPTIONS => [
+                        'rel' => 'directlink',
+                        'aria-haspopup' => 'true',
+                    ],
+                    MIDCOM_TOOLBAR_SUBMENU => $this->create_menu,
                 ];
             }
         }
@@ -185,7 +202,7 @@ class midgard_admin_asgard_toolbar extends midcom_helper_toolbar_view
                 $this->disable_item($this->_generate_url('permissions', $object));
                 break;
             case 'object_create':
-                $this->disable_item($this->_generate_url('create/' . $data['current_type'], $object));
+                $this->create_menu?->disable_item($this->_generate_url('create/' . $data['current_type'], $object));
                 break;
             case 'object_delete':
                 $this->disable_item($this->_generate_url('delete', $object));
