@@ -31,7 +31,7 @@ Keine Revisionen vorhanden
 ---STRINGEND
 
 ---STRING restore version %s
-Revision %s wiederherstellen
+Version %s wiederherstellen
 ---STRINGEND
 
 ---STRING restore to version %s failed, reason %s
@@ -51,7 +51,7 @@ Revisionsgeschichte von %s
 ---STRINGEND
 
 ---STRING show history
-Revisionsgeschichte zeigen
+Revisionsgeschichte
 ---STRINGEND
 
 ---STRING user

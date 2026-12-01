@@ -63,7 +63,7 @@ Show differences
 ---STRINGEND
 
 ---STRING show history
-Show revision history
+Revision history
 ---STRINGEND
 
 ---STRING user
