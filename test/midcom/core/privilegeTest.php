@@ -51,6 +51,24 @@ class privilegeTest extends openpsa_testcase
         midcom::get()->auth->drop_sudo();
     }
 
+    public function testStore_existing_changed_value()
+    {
+        midcom::get()->auth->request_sudo('midcom.core');
+
+        $person = $this->create_object(midcom_db_person::class);
+        $project = $this->create_object(org_openpsa_projects_project::class);
+        $assignee = 'user:' . $person->guid;
+
+        $this->assertTrue($project->set_privilege('midgard:read', $assignee, MIDCOM_PRIVILEGE_ALLOW));
+        $this->assertTrue($project->set_privilege('midgard:read', $assignee, MIDCOM_PRIVILEGE_DENY));
+
+        $privilege = midcom_core_privilege::get_privilege($project, 'midgard:read', $assignee);
+        $this->assertEquals(MIDCOM_PRIVILEGE_DENY, $privilege->value);
+
+        $this->assertTrue($privilege->drop());
+        midcom::get()->auth->drop_sudo();
+    }
+
     public static function providerStoreArray()
     {
         return [

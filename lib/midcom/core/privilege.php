@@ -526,10 +526,13 @@ class midcom_core_privilege
         $object = $this->get_object();
         $privilege = self::get_privilege($object, $this->privilegename, $this->assignee, $this->classname);
         if (!empty($privilege->__guid)) {
-            $privilege->value = $this->value;
-            if (!$privilege->store()) {
-                debug_add('Update of the existing privilege failed.', MIDCOM_LOG_WARN);
-                return false;
+            if ($privilege->value != $this->value) {
+                $privilege->value = $this->value;
+                if (!$privilege->store()) {
+                    debug_add('Update of the existing privilege failed.', MIDCOM_LOG_WARN);
+                    return false;
+                }
+                $this->_invalidate_cache();
             }
             $this->__guid = $privilege->__guid;
             $this->objectguid = $privilege->objectguid;
@@ -537,8 +540,6 @@ class midcom_core_privilege
             $this->assignee = $privilege->assignee;
             $this->classname = $privilege->classname;
             $this->value = $privilege->value;
-
-            $this->_invalidate_cache();
             return true;
         }
 
