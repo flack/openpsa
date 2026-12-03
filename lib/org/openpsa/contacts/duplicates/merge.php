@@ -109,20 +109,11 @@ class org_openpsa_contacts_duplicates_merge
     {
         foreach (array_keys($config) as $class) {
             $qb = $class::new_query_builder();
-            $qb->begin_group('OR');
-            $qb->add_constraint('metadata.approver', '=', $from->guid);
             $qb->add_constraint('metadata.owner', '=', $from->guid);
-            $qb->end_group();
 
             foreach ($qb->execute() as $object) {
-                if ($object->metadata->approver == $from->guid) {
-                    debug_add("Transferred approver to person #{$to->id} on {$class} #{$object->id}");
-                    $object->metadata->approver = $to->guid;
-                }
-                if ($object->metadata->owner == $from->guid) {
-                    debug_add("Transferred owner to person #{$to->id} on {$class} #{$object->id}");
-                    $object->metadata->owner = $to->guid;
-                }
+                debug_add("Transferred owner to person #{$to->id} on {$class} #{$object->id}");
+                $object->metadata->owner = $to->guid;
                 if (!$object->update()) {
                     throw new midcom_error("Could not update object {$class} #{$object->id}, errstr: " . midcom_connection::get_error_string());
                 }

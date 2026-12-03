@@ -59,8 +59,8 @@ use midcom\datamanager\datamanager;
  * @property-read string $locker The person that locked the object.
  * @property-read integer $size The object's size in bytes.
  * @property-read boolean $deleted Is the object deleted.
- * @property integer $approved The time of approval of the object, or 0 if not approved. Set automatically through approve/unapprove.
- * @property string $approver The person that approved/unapproved the object. Set automatically through approve/unapprove.
+ * @property-read integer $approved The time of approval of the object, or 0 if not approved. Set automatically through approve/unapprove.
+ * @property-read string $approver The person that approved/unapproved the object. Set automatically through approve/unapprove.
  * @property integer $score The object's score for sorting.
  * @property midcom_core_dbaobject $object Object to which we are attached.
  * @package midcom.helper
@@ -72,7 +72,7 @@ class midcom_helper_metadata
     private midgard\portable\api\metadata $__metadata;
 
     private array $field_config = [
-        'readonly' => ['creator', 'created', 'revisor', 'revised', 'locker', 'locked', 'revision', 'size', 'deleted', 'exported', 'imported', 'islocked', 'isapproved'],
+        'readonly' => ['creator', 'created', 'revisor', 'revised', 'locker', 'locked', 'approver', 'approved', 'revision', 'size', 'deleted', 'exported', 'imported', 'islocked', 'isapproved'],
         'timebased' => ['created', 'revised', 'published', 'locked', 'approved', 'schedulestart', 'scheduleend', 'exported', 'imported'],
         'person' => ['creator', 'revisor', 'locker', 'approver'],
         'other' => ['authors', 'owner', 'hidden', 'navnoentry', 'score', 'revision', 'size', 'deleted'],
@@ -158,13 +158,6 @@ class midcom_helper_metadata
      */
     public function set(string $key, $value) : bool
     {
-        // Store the RCS mode
-        $rcs_mode = $this->__object->_use_rcs;
-        if (in_array($key, ['approver', 'approved'])) {
-            // Prevent approval changes from creating new revisions
-            $this->__object->_use_rcs = false;
-        }
-
         if ($return = $this->_set_property($key, $value)) {
             if ($this->__object->guid) {
                 $return = $this->__object->update();
@@ -173,8 +166,6 @@ class midcom_helper_metadata
             // Update the corresponding cache variable
             $this->on_update($key);
         }
-        // Return the original RCS mode
-        $this->__object->_use_rcs = $rcs_mode;
         return $return;
     }
 
@@ -186,14 +177,9 @@ class midcom_helper_metadata
     /**
      * Directly set a metadata option.
      *
-     * The passed value will be stored using the follow transformations:
-     *
-     * - Storing into the approver field will automatically recognize Person Objects and simple
-     *   IDs and transform them into a GUID.
-     * - created can only be set with articles.
-     * - creator, editor and edited cannot be set.
-     *
-     * Any error will trigger midcom_error.
+     * Timebased properties are converted from timestamps to midgard_datetime,
+     * unknown keys are stored as parameters. Readonly properties (which are maintained
+     * by midgard, e.g. through approve() or lock()) cannot be set.
      */
     private function _set_property(string $key, $value) : bool
     {
@@ -214,7 +200,7 @@ class midcom_helper_metadata
             } else {
                 $value = new midgard_datetime(gmdate('Y-m-d H:i:s', $value));
             }
-        } elseif (!in_array($key, $this->field_config['other']) && $key !== 'approver') {
+        } elseif (!in_array($key, $this->field_config['other'])) {
             // Fall-back for non-core properties
             return $this->__object->set_parameter('midcom.helper.metadata', $key, $value);
         }
