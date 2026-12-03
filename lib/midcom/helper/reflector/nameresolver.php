@@ -93,13 +93,12 @@ class midcom_helper_reflector_nameresolver
     {
         if (!empty($parent->guid)) {
             // We have parent, check siblings
-            $parent_resolver = new midcom_helper_reflector_tree($parent);
-            $sibling_classes = $parent_resolver->get_child_classes();
-            if (!in_array('midgard_attachment', $sibling_classes)) {
-                $sibling_classes[] = 'midgard_attachment';
+            if (midcom::get()->dbfactory->is_a($this->_object, 'midgard_attachment')) {
+                // Attachments only have to be unique among themselves
+                return ['midgard_attachment'];
             }
 
-            return $sibling_classes;
+            return (new midcom_helper_reflector_tree($parent))->get_child_classes();
         }
         // No parent, we might be a root level class
         $root_classes = midcom_helper_reflector_tree::get_root_classes();

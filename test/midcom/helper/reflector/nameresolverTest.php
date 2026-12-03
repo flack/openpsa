@@ -10,6 +10,7 @@ namespace test\midcom\helper\reflector;
 
 use openpsa_testcase;
 use midcom_db_article;
+use midcom_db_attachment;
 use midcom_helper_reflector_nameresolver;
 use midcom_db_topic;
 
@@ -46,6 +47,28 @@ class nameresolverTest extends openpsa_testcase
         $article->name = $name2;
         $resolver = new midcom_helper_reflector_nameresolver($article);
 
+        $this->assertFalse($resolver->name_is_unique());
+    }
+
+    public function test_name_is_unique_attachment()
+    {
+        $topic = $this->create_object(midcom_db_topic::class, ['name' => uniqid('parent')]);
+        $att_name = uniqid('att');
+        $this->create_object(midcom_db_attachment::class, [
+            'parentguid' => $topic->guid,
+            'name' => $att_name
+        ]);
+
+        $subtopic = new midcom_db_topic;
+        $subtopic->up = $topic->id;
+        $subtopic->name = $att_name;
+        $resolver = new midcom_helper_reflector_nameresolver($subtopic);
+        $this->assertTrue($resolver->name_is_unique());
+
+        $attachment = new midcom_db_attachment;
+        $attachment->parentguid = $topic->guid;
+        $attachment->name = $att_name;
+        $resolver = new midcom_helper_reflector_nameresolver($attachment);
         $this->assertFalse($resolver->name_is_unique());
     }
 
