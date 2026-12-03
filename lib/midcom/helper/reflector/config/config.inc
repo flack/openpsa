@@ -19,7 +19,6 @@
  * If class is not defined here heuristics will apply
  */
 'name_exceptions' => [
-    'org_openpsa_event' => 'extra',
     'midgard_person' => false,
     'org_openpsa_person' => false,
     'midgard_parameter' => false,

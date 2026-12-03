@@ -166,8 +166,7 @@ class reflectorTest extends openpsa_testcase
             1 => ['midcom_db_article', 'name'],
             2 => ['midgard_topic', 'name'],
             3 => ['midcom_db_snippet', 'name'],
-            4 => ['org_openpsa_calendar_event_dba', 'extra'],
-            5 => ['org_openpsa_contacts_person_dba', ''],
+            4 => ['org_openpsa_contacts_person_dba', ''],
         ];
     }
 
