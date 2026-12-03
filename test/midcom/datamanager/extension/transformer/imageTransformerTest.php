@@ -11,6 +11,7 @@ use openpsa_testcase;
 use midcom;
 use midcom\datamanager\extension\transformer\imageTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class imageTransformerTest extends openpsa_testcase
 {
@@ -38,6 +39,18 @@ class imageTransformerTest extends openpsa_testcase
     {
         $transformer = $this->get_transformer();
         $this->assertEquals($expected, $transformer->reverseTransform($input));
+    }
+
+    public function test_reverseTransform_failed_upload()
+    {
+        $transformer = $this->get_transformer();
+        $file = new UploadedFile(__FILE__, 'test.jpg', null, UPLOAD_ERR_INI_SIZE, true);
+        $result = $transformer->reverseTransform([
+            'file' => $file,
+            'title' => 'test'
+        ]);
+        $this->assertEquals(['title' => 'test'], $result);
+        $this->assertEquals(['objects' => [], 'title' => 'test'], $transformer->transform($result));
     }
 
     public static function provider_transform()

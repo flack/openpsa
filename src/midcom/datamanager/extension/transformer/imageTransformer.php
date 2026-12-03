@@ -22,7 +22,7 @@ class imageTransformer extends attachmentTransformer
         foreach ($input as $key => $value) {
             if (in_array($key, ['delete', 'description', 'title', 'score'])) {
                 $result[$key] = $value;
-            } else {
+            } elseif ($value !== null) {
                 $result['objects'][$key] = parent::transform($value);
                 if ($key === 'file') {
                     $result['identifier'] = $result['objects'][$key]['identifier'];
@@ -49,8 +49,12 @@ class imageTransformer extends attachmentTransformer
         $result = [];
         if (   !empty($array['file'])
             || !empty($array['identifier']) && str_starts_with($array['identifier'], 'tmpfile-')) {
-            $result['file'] = parent::reverseTransform($array);
-        } elseif (!empty($array['objects'])) {
+            // this can be null e.g. if the upload failed because of size limits
+            if ($file = parent::reverseTransform($array)) {
+                $result['file'] = $file;
+            }
+        }
+        if (!isset($result['file']) && !empty($array['objects'])) {
             foreach ($array['objects'] as $key => $value) {
                 if (array_key_exists('score', $array)) {
                     $value['score'] = $array['score'];
