@@ -27,10 +27,13 @@ class urlnameValidator extends ConstraintValidator
             throw new \midcom_error('invalid storage, can only validate DBA objects');
         }
 
-        $copy = clone $data->get_value();
+        $object = $data->get_value();
         $property = $constraint->property['location'];
-        $copy->{$property} = $value;
-        $resolver = new midcom_helper_reflector_nameresolver($copy);
+        // Temporarily set the value to check, since storage may have already
+        // written a different (e.g. catenated) name to the object
+        $original = $object->{$property};
+        $object->{$property} = $value;
+        $resolver = new midcom_helper_reflector_nameresolver($object);
 
         $message = null;
         if (!$resolver->name_is_safe($property)) {
@@ -40,6 +43,7 @@ class urlnameValidator extends ConstraintValidator
         } elseif (!$constraint->allow_catenate && !$resolver->name_is_unique()) {
             $message = sprintf($l10n->get('type urlname: name is already taken, try "%s"'), $resolver->generate_unique_name());
         }
+        $object->{$property} = $original;
 
         if (!empty($message)) {
             $this->context->buildViolation($message)

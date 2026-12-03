@@ -45,9 +45,8 @@ class property extends dbanode
                 $title_field = (!empty($this->config['type_config']['title_field'])) ? $this->config['type_config']['title_field'] : 'title';
                 $value = midcom_helper_misc::urlize($this->object->{$title_field});
             } elseif (!empty($this->config['type_config']['allow_catenate'])) {
-                $copy = clone $this->object;
-                $copy->{$this->config['storage']['location']} = $value;
-                $resolver = new midcom_helper_reflector_nameresolver($copy);
+                $this->object->{$this->config['storage']['location']} = $value;
+                $resolver = new midcom_helper_reflector_nameresolver($this->object);
                 if (!$resolver->name_is_unique()) {
                     $value = $resolver->generate_unique_name();
                 }

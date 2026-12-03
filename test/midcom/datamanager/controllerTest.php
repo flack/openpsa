@@ -14,6 +14,7 @@ use midcom\datamanager\schema;
 use midcom\datamanager\datamanager;
 use Symfony\Component\HttpFoundation\Request;
 use midcom_db_person;
+use midcom_db_topic;
 
 class controllerTest extends openpsa_testcase
 {
@@ -60,6 +61,52 @@ class controllerTest extends openpsa_testcase
 
         $this->assertSame(controller::SAVE, $result);
         $this->assertNotEmpty($object->id);
+    }
+
+    public function test_process_save_urlname_catenate()
+    {
+        $user = $this->create_user(true);
+        $user->set_privilege('midgard:create', 'SELF');
+
+        $parent = $this->create_object(midcom_db_topic::class, [
+            'name' => uniqid('parent')
+        ]);
+        $this->create_object(midcom_db_topic::class, [
+            'name' => 'existing',
+            'up' => $parent->id
+        ]);
+
+        $schemadb = new schemadb;
+        $schemadb->add('default', new schema(['fields' => [
+            'name' => [
+                'storage' => 'name',
+                'type' => 'urlname',
+                'widget' => 'text',
+                'type_config' => ['allow_catenate' => true],
+            ]
+        ]]));
+        $dm = new datamanager($schemadb);
+
+        $object = new midcom_db_topic;
+        $object->up = $parent->id;
+
+        $controller = $dm
+            ->set_storage($object)
+            ->get_controller('test');
+
+        $request = Request::create('/', 'POST', [
+            'test' => [
+                'name' => 'existing',
+                'form_toolbar' => ['save0' => '']
+            ]
+        ]);
+
+        $result = $controller->handle($request);
+
+        $this->register_object($object);
+
+        $this->assertSame(controller::SAVE, $result);
+        $this->assertEquals('existing-002', $object->name);
     }
 
     public function test_validation_error()
