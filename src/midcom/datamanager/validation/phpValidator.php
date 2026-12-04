@@ -13,7 +13,7 @@ class phpValidator extends ConstraintValidator
 {
     public function validate($value, Constraint $constraint) : void
     {
-        if (trim($value) == '') {
+        if (trim((string) $value) === '') {
             return;
         }
         if ($error = self::lint($value)) {
