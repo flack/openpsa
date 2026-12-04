@@ -95,12 +95,11 @@ class org_openpsa_documents_handler_document_admin extends midcom_baseclasses_co
     public function save_callback(controller $controller)
     {
         if (empty($this->_document->title)) {
-            $attachments = blobs::get_attachments($this->_document, 'document');
-            if (!empty($attachments)) {
+            if ($attachments = blobs::get_attachments($this->_document, 'document')) {
                 $att = current($attachments);
                 $this->_document->title = $att->title;
+                $this->_document->update();
             }
-            $this->_document->update();
         }
 
         // Update the index
