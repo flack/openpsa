@@ -7,6 +7,7 @@
  */
 
 use midcom\datamanager\datamanager;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -20,10 +21,13 @@ class midgard_admin_asgard_handler_shell extends midcom_baseclasses_components_h
 
     private bool $ajax;
 
-    public function _handler_shell(Request $request, array &$data)
+    public function _on_initialize()
     {
         midcom::get()->auth->require_user_do('midgard.admin.asgard:manage_objects', class: 'midgard_admin_asgard_plugin');
+    }
 
+    public function _handler_shell(Request $request, array &$data)
+    {
         $controller = datamanager::from_schemadb($this->_config->get('schemadb_shell'))
             ->get_controller();
 
@@ -40,6 +44,7 @@ class midgard_admin_asgard_handler_shell extends midcom_baseclasses_components_h
 
         $data['controller'] = $controller;
         $data['view_title'] = $this->_l10n->get('shell');
+        $data['lint_url'] = $this->router->generate('shell_lint');
 
         midcom::get()->head->add_jsfile(MIDCOM_STATIC_URL . '/midgard.admin.asgard/shell.js');
 
@@ -89,5 +94,22 @@ class midgard_admin_asgard_handler_shell extends midcom_baseclasses_components_h
             midcom_show_style('midgard_admin_asgard_shell_runner');
             ob_implicit_flush(false);
         }
+    }
+
+    /**
+     * Syntax check for the shell editor
+     */
+    public function _handler_lint(Request $request) : JsonResponse
+    {
+        $errors = [];
+        try {
+            token_get_all($request->request->getString('code'), TOKEN_PARSE);
+        } catch (ParseError $e) {
+            $errors[] = [
+                'line' => $e->getLine(),
+                'message' => $e->getMessage()
+            ];
+        }
+        return new JsonResponse($errors);
     }
 }

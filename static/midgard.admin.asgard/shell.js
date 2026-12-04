@@ -59,6 +59,24 @@ $(window).on('load', function() {
     editor.on('change', update_buttons);
     update_buttons();
 
+    editor.setOption('gutters', ['CodeMirror-lint-markers']);
+    editor.setOption('lint', {
+        async: true,
+        getAnnotations: function(text, update_linting, options, cm) {
+            $.post(window.midgard_admin_asgard_shell_lint_url, {code: text}, function(errors) {
+                update_linting(errors.map(function(error) {
+                    var line = Math.min(error.line, cm.lineCount()) - 1;
+                    return {
+                        from: CodeMirror.Pos(line, 0),
+                        to: CodeMirror.Pos(line, cm.getLine(line).length),
+                        message: error.message,
+                        severity: 'error'
+                    };
+                }));
+            });
+        }
+    });
+
     function set_maximized(state) {
         output_wrapper.toggleClass('maximized', state);
         $('#maximize-output i')

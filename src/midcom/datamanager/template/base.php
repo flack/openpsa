@@ -14,6 +14,8 @@ use midcom;
  */
 abstract class base
 {
+    public const CODEMIRROR_PATH = '/midcom.datamanager/codemirror-5.65.21/';
+
     protected renderer $renderer;
 
     public function __construct(renderer $renderer)
@@ -139,7 +141,7 @@ abstract class base
 
     protected function add_head_elements_for_codemirror(array $modes)
     {
-        $prefix = MIDCOM_STATIC_URL . '/midcom.datamanager/codemirror-5.65.21/';
+        $prefix = MIDCOM_STATIC_URL . self::CODEMIRROR_PATH;
         midcom::get()->head->enable_jquery();
         midcom::get()->head->add_stylesheet($prefix . 'lib/codemirror.css');
         midcom::get()->head->add_stylesheet($prefix . 'theme/eclipse.css');

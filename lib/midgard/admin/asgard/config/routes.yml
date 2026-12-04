@@ -6,6 +6,11 @@ shell:
     path: /shell/
     defaults: { _controller: 'midgard_admin_asgard_handler_shell::shell' }
 
+shell_lint:
+    path: /shell/lint/
+    defaults: { _controller: 'midgard_admin_asgard_handler_shell::lint' }
+    methods: [POST]
+
 components:
     path: /components/
     defaults: { _controller: 'midgard_admin_asgard_handler_components::list' }

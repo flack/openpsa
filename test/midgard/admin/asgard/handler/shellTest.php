@@ -10,6 +10,7 @@ namespace test\midgard\admin\asgard\handler;
 
 use openpsa_testcase;
 use midcom;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * OpenPSA testcase
@@ -27,5 +28,29 @@ class shellTest extends openpsa_testcase
         $this->assertEquals('shell', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
+    }
+
+    public function testHandler_lint()
+    {
+        $this->create_user(true);
+        midcom::get()->auth->request_sudo('midgard.admin.asgard');
+
+        $errors = $this->lint("<?php\necho 'test';\n?>\n<p>html</p>");
+        $this->assertSame([], $errors);
+
+        $errors = $this->lint("<p>html</p>\n<?php\necho 'test'\necho 'test';");
+        $this->assertCount(1, $errors);
+        $this->assertSame(4, $errors[0]['line']);
+        $this->assertStringContainsString('syntax error', $errors[0]['message']);
+
+        midcom::get()->auth->drop_sudo();
+    }
+
+    private function lint(string $code) : array
+    {
+        $request = Request::create('/', 'POST', ['code' => $code]);
+        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'shell', 'lint'], $request);
+        $this->assertEquals('shell_lint', $data['handler_id']);
+        return json_decode($data['__openpsa_testcase_response']->getContent(), true);
     }
 }
