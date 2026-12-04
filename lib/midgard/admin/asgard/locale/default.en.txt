@@ -570,6 +570,14 @@ Run
 Save in browser
 ---STRINGEND
 
+---STRING maximize
+Maximize
+---STRINGEND
+
+---STRING open in new window
+Open in new window
+---STRINGEND
+
 ---STRING script output
 Script Output
 ---STRINGEND

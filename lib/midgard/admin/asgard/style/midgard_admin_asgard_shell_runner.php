@@ -2,6 +2,7 @@
 <html lang="<?php echo midcom::get()->i18n->get_current_language(); ?>">
 <head>
 <meta charset="UTF-8">
+<title><?php echo htmlspecialchars($data['l10n']->get('script output') . ' – ' . $data['l10n']->get_formatter()->datetime(null, 'medium', 'medium') . ' (' . $data['l10n']->get('asgard for') . ' ' . midcom::get()->config->get('midcom_site_title') . ')'); ?></title>
 <style type="text/css">
 body
 {

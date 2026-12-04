@@ -546,6 +546,14 @@ Ausführen
 im Browser speichern
 ---STRINGEND
 
+---STRING maximize
+Maximieren
+---STRINGEND
+
+---STRING open in new window
+In neuem Fenster öffnen
+---STRINGEND
+
 ---STRING script output
 Script-Ausgabe
 ---STRINGEND

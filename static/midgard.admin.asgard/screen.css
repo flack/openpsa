@@ -518,6 +518,12 @@ p
     border-radius: 3px;
 }
 
+#content form.datamanager2 div.form_toolbar > :disabled
+{
+    opacity: .5;
+    cursor: default;
+}
+
 #content form.datamanager2 div.mce-tinymce
 {
     display: inline-block;
@@ -623,6 +629,18 @@ p
 {
     background-color: white;
     text-decoration: none
+}
+
+#container #toolbar ul li a.disabled, 
+#container #toolbar ul li a.disabled:hover {
+  background-color: transparent;
+  color: #555;
+  cursor: not-allowed;
+}
+
+#container #toolbar ul li.disabled a i
+{
+    opacity: .35;
 }
 
 #container #toolbar ul li
@@ -1113,11 +1131,55 @@ table.midgard_admin_asgard_object_parameters li span.toolbar_label
     resize: vertical;
 }
 
-#content form[target="shell-runner"] label {
+#content #output-wrapper h3
+{
+    display: flex;
+    align-items: center;
+}
+
+#content #output-wrapper .output-actions
+{
+    margin-left: auto;
+}
+
+#content #output-wrapper .output-actions button
+{
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 15px;
+    opacity: .5;
+    padding: 2px 6px;
+}
+
+#content #output-wrapper .output-actions button:hover
+{
+    opacity: 1;
+}
+
+#content #output-wrapper.maximized
+{
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: white;
+    padding: .5em 1em 1em;
+    display: flex;
+    flex-direction: column;
+}
+
+#content #output-wrapper.maximized .resize-wrapper
+{
+    flex: 1;
+    height: auto !important;
+    resize: none;
+}
+
+#content form[target^="shell-runner"] label {
 	display: none;
 }
 
-#content form[target="shell-runner"] .input {
+#content form[target^="shell-runner"] .input {
     margin-right: 0;
 }
 
