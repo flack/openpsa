@@ -45,6 +45,7 @@ class midgard_admin_asgard_handler_shell extends midcom_baseclasses_components_h
         $data['controller'] = $controller;
         $data['view_title'] = $this->_l10n->get('shell');
         $data['lint_url'] = $this->router->generate('shell_lint');
+        $data['dba_classes'] = $this->get_dba_classes();
 
         midcom::get()->head->add_jsfile(MIDCOM_STATIC_URL . '/midgard.admin.asgard/shell.js');
 
@@ -55,6 +56,20 @@ class midgard_admin_asgard_handler_shell extends midcom_baseclasses_components_h
         $this->add_breadcrumb($this->router->generate('shell'), $data['view_title']);
         $this->ajax = $request->query->has('ajax');
         return $this->get_response();
+    }
+
+    /**
+     * Get DBA class names for autocompletion
+     */
+    private function get_dba_classes() : array
+    {
+        $classes = [];
+        foreach (array_keys(midcom::get()->componentloader->get_manifests()) as $component) {
+            $classes = array_merge($classes, array_values(midcom::get()->dbclassloader->get_component_classes($component)));
+        }
+        $classes = array_unique($classes);
+        sort($classes);
+        return $classes;
     }
 
     private function _prepare_toolbar() : midgard_admin_asgard_toolbar

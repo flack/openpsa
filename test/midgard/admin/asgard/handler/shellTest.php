@@ -26,6 +26,11 @@ class shellTest extends openpsa_testcase
 
         $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'shell']);
         $this->assertEquals('shell', $data['handler_id']);
+        $this->assertContains('midcom_db_topic', $data['dba_classes']);
+        $this->assertContains('org_openpsa_invoices_invoice_dba', $data['dba_classes']);
+        $sorted = $data['dba_classes'];
+        sort($sorted);
+        $this->assertSame($sorted, $data['dba_classes']);
 
         midcom::get()->auth->drop_sudo();
     }

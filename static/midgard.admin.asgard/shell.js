@@ -59,6 +59,53 @@ $(window).on('load', function() {
     editor.on('change', update_buttons);
     update_buttons();
 
+    function hint_classes(cm) {
+        var cursor = cm.getCursor(),
+            line = cm.getLine(cursor.line),
+            start = cursor.ch;
+        while (start > 0 && /\w/.test(line.charAt(start - 1))) {
+            start--;
+        }
+        var word = line.slice(start, cursor.ch).toLowerCase(),
+            before = line.slice(0, start),
+            prefix_matches = [],
+            other_matches = [];
+
+        // no completion for variables, properties, methods or class constants
+        if (word.length < 3 || /(\$|->|::|\?->)$/.test(before)) {
+            return null;
+        }
+        window.midgard_admin_asgard_shell_classes.forEach(function(name) {
+            var pos = name.toLowerCase().indexOf(word);
+            if (pos === 0) {
+                prefix_matches.push(name);
+            } else if (pos > 0) {
+                other_matches.push(name);
+            }
+        });
+        var list = prefix_matches.concat(other_matches);
+        if (list.length === 0 || (list.length === 1 && list[0].toLowerCase() === word)) {
+            return null;
+        }
+        return {
+            list: list,
+            from: CodeMirror.Pos(cursor.line, start),
+            to: cursor
+        };
+    }
+
+    editor.on('inputRead', function(cm, change) {
+        if (cm.state.completionActive || !/\w$/.test(change.text.join(''))) {
+            return;
+        }
+        var token = cm.getTokenAt(cm.getCursor());
+        if (   cm.getModeAt(cm.getCursor()).helperType !== 'php'
+            || /string|comment/.test(token.type || '')) {
+            return;
+        }
+        cm.showHint({hint: hint_classes, completeSingle: false});
+    });
+
     editor.setOption('gutters', ['CodeMirror-lint-markers']);
     editor.setOption('lint', {
         async: true,
