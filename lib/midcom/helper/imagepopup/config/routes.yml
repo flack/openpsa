@@ -1,6 +1,7 @@
 upload_image:
     path: /upload/image/{guid}/
     defaults: { _controller: 'midcom_helper_imagepopup_handler_upload::upload' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 upload_image_noobject:
     path: /upload/image/
@@ -9,6 +10,7 @@ upload_image_noobject:
 open:
     path: /open/{filetype}/{guid}/
     defaults: { _controller: 'midcom_helper_imagepopup_handler_links::open' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 open_noobject:
     path: /open/{filetype}/
@@ -17,6 +19,7 @@ open_noobject:
 list_folder:
     path: /folder/{filetype}/{guid}/
     defaults: { _controller: 'midcom_helper_imagepopup_handler_list::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_folder_noobject:
     path: /folder/{filetype}/
@@ -25,6 +28,7 @@ list_folder_noobject:
 list_unified:
     path: /unified/{filetype}/{guid}/
     defaults: { _controller: 'midcom_helper_imagepopup_handler_list::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_unified_noobject:
     path: /unified/{filetype}/
@@ -33,6 +37,7 @@ list_unified_noobject:
 list_links:
     path: /links/{filetype}/{guid}/
     defaults: { _controller: 'midcom_helper_imagepopup_handler_links::links' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_links_noobject:
     path: /links/{filetype}/
@@ -41,4 +46,5 @@ list_links_noobject:
 list_object:
     path: /{filetype}/{guid}/
     defaults: { _controller: 'midcom_helper_imagepopup_handler_list::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 

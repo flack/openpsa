@@ -1,18 +1,22 @@
 serve_attachment:
     path: /midcom-serveattachmentguid-{guid}/{filename}
     defaults: { _controller: 'midcom_core_urlmethods::process_serveattachmentguid', filename: null }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 serve_attachment_compat:
     path: /midcom-serveattachmentguid-{guid}/
     defaults: { _controller: 'midcom_core_urlmethods::process_serveattachmentguid' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 resolve_permalink:
     path: /midcom-permalink-{guid}
     defaults: { _controller: 'midcom_core_urlmethods::process_permalink' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 unlock:
     path: /midcom-unlock-{guid}
     defaults: { _controller: 'midcom_core_urlmethods::process_unlock' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 cache:
     path: /midcom-cache-invalidate

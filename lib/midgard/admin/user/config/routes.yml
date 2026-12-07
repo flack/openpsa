@@ -14,6 +14,7 @@ user_password_email:
 user_edit:
     path: /edit/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_user_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_passwords:
     path: /password/
@@ -22,10 +23,12 @@ user_passwords:
 user_edit_account:
     path: /account/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_user_account::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_delete_account:
     path: /account/delete/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_user_account::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_create:
     path: /create/
@@ -38,14 +41,17 @@ group_list:
 group_move:
     path: /group/move/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_group_list::move' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_edit:
     path: /group/edit/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_group_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_folders:
     path: /group/folders/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_group_permissions::folders' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_create:
     path: /group/create/

@@ -1,6 +1,7 @@
 project-edit:
     path: /project/edit/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_project_crud::update' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 project-new:
     path: /project/new/
@@ -9,22 +10,27 @@ project-new:
 project:
     path: /project/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_project_view::read' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task-list-agreement:
-    path: /task/list/agreement/{guid}/
+    path: /task/list/agreement/{id}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_list_agreement::list' }
+    requirements: { id: '\d+' }
 
 task-list-json:
     path: /task/list/json/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_list_project::json' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task-list-project:
     path: /task/list/project/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_list_project::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task-list-subtask:
     path: /task/list/task/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_list_task::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task-list:
     path: /task/list/{status}/
@@ -38,22 +44,27 @@ task-list-user:
 task_edit:
     path: /task/edit/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_crud::update' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task_delete:
     path: /task/delete/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_crud::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task_resourcing:
     path: /task/resourcing/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_resourcing::resourcing' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task_resourcing_prospects:
     path: /task/resourcing/prospects/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_resourcing::list_prospects' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task_resourcing_prospect_slots:
     path: /task/resourcing/prospect/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_resourcing::prospect_slots' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 task-new:
     path: /task/new/
@@ -62,19 +73,22 @@ task-new:
 task-new-2:
     path: /task/new/{type}/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_crud::create' }
-    requirements: {type: 'project|task'}
+    requirements: {type: 'project|task', guid: '[0-9a-f]{21,80}' }
 
 task_view:
     path: /task/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_task_view::read' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 workflow-action:
     path: /workflow/{guid}/{action}/
     defaults: { _controller: 'org_openpsa_projects_handler_workflow::action' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 workflow:
     path: /workflow/{guid}/
     defaults: { _controller: 'org_openpsa_projects_handler_workflow::post' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 frontpage:
     path: /

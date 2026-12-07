@@ -13,10 +13,12 @@ feeds_subscribe:
 feeds_edit:
     path: /edit/{guid}/
     defaults: { _controller: 'net_nemein_rss_handler_admin::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 feeds_delete:
     path: /delete/{guid}/
     defaults: { _controller: 'net_nemein_rss_handler_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 feeds_fetch_all:
     path: /fetch/all/
@@ -25,4 +27,5 @@ feeds_fetch_all:
 feeds_fetch:
     path: /fetch/{guid}/
     defaults: { _controller: 'net_nemein_rss_handler_fetch::fetch' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 

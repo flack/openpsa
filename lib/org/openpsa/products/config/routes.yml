@@ -17,14 +17,17 @@ list_json:
 list_json_group:
     path: /json/{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_list::json' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_group:
     path: /{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_list::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 edit_product_group:
     path: /edit/{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_group_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 create_group:
     path: /create/{group}/{schema}/
@@ -41,18 +44,22 @@ create_group_product:
 edit_product:
     path: /product/edit/{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_product_admin::update' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 delete_product:
     path: /product/delete/{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_product_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 view_product:
     path: /product/{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_product_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 view_product_raw:
     path: /product/raw/{guid}/
     defaults: { _controller: 'org_openpsa_products_handler_product_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 export_product_csv:
     path: /export/product/csv/

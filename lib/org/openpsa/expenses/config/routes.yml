@@ -5,14 +5,17 @@ hours_batch_edit:
 list_hours_task:
     path: /hours/task/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_list::task' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_hours_project:
     path: /hours/project/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_list::project' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_hours_invoice:
     path: /hours/invoice/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_list::invoice' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_hours:
     path: /hours/
@@ -21,10 +24,12 @@ list_hours:
 hours_edit:
     path: /hours/edit/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_admin::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 hours_delete:
     path: /hours/delete/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 hours_create:
     path: /hours/create/{schema}/
@@ -33,10 +38,12 @@ hours_create:
 hours_create_task:
     path: /hours/create/task/{schema}/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_admin::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 hours_create_invoice:
     path: /hours/create/invoice/{schema}/{guid}/
     defaults: { _controller: 'org_openpsa_expenses_handler_hours_admin::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 index_timestamp:
     path: /{timestamp}/

@@ -13,10 +13,12 @@ list_json_type:
 list_customer_all:
     path: /list/customer/all/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_list::customer' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_deliverable_all:
     path: /list/deliverable/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_list::deliverable' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 list_scheduled:
     path: /scheduled/
@@ -33,10 +35,12 @@ invoice_new:
 invoice_edit:
     path: /invoice/edit/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_crud::update' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_delete:
     path: /invoice/delete/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_crud::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_mark_sent:
     path: /invoice/action/mark_sent/
@@ -45,10 +49,12 @@ invoice_mark_sent:
 invoice_send_by_mail:
     path: /invoice/action/send_by_mail/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_action::send_mail' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_send_payment_reminder:
     path: /invoice/action/send_payment_reminder/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_action::send_mail', type: 'reminder' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_mark_paid:
     path: /invoice/action/mark_paid/
@@ -69,14 +75,17 @@ create_payment_warning:
 recalc_invoice:
     path: /invoice/recalculation/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_items::recalculation' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_items:
     path: /invoice/items/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_items::items' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_item_edit:
     path: /invoice/itemedit/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_items::itemedit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_item_position:
     path: /invoice/itemposition/
@@ -85,14 +94,17 @@ invoice_item_position:
 invoice:
     path: /invoice/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_view::read' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 billing_data_delete:
     path: /billingdata/delete/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_billingdata::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 billing_data:
     path: /billingdata/{guid}/
     defaults: { _controller: 'org_openpsa_invoices_handler_billingdata::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoice_rest:
     path: /rest/invoice/

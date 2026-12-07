@@ -33,14 +33,16 @@ report_abuse:
     path: /report/abuse/{guid}/
     defaults: { _controller: 'net_nehmer_comments_handler_moderate::report_abuse' }
     methods: [POST]
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 report_not_abuse:
     path: /report/not_abuse/{guid}/
     defaults: { _controller: 'net_nehmer_comments_handler_moderate::not_abuse' }
     methods: [POST]
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 confirm_report:
     path: /report/{action}/{guid}/
     defaults: { _controller: 'net_nehmer_comments_handler_moderate::confirm_report' }
-    requirements: { action: 'confirm_abuse|confirm_junk'}
+    requirements: { action: 'confirm_abuse|confirm_junk', guid: '[0-9a-f]{21,80}' }
     methods: [POST]

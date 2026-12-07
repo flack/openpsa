@@ -1,26 +1,32 @@
 import_main:
     path: /campaign/import/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_import::index' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 import_simpleemails:
     path: /campaign/import/simpleemails/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_import::simpleemails' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 import_csv_file_select:
     path: /campaign/import/csv/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_import::csv_select' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 import_csv_field_select:
     path: /campaign/import/csv2/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_import::csv' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 import_vcards:
     path: /campaign/import/vcards/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_import::vcards' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 export_csv:
     path: /campaign/export/csv/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_export::csv' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 create_message:
     path: /message/create/{campaign}/{schema}/
@@ -29,51 +35,62 @@ create_message:
 message_list_dynamic_type:
     path: /message/list/{type}/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_list::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 compose4person:
     path: /message/compose/{guid}/{person}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_compose::compose' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 compose:
     path: /message/compose/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_compose::compose' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 background_send_message:
     path: /message/send_bg/{guid}/{batch_number}/{job}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_send::send_bg' }
-    requirements: { batch_number: '\d+' }
+    requirements: { batch_number: '\d+', guid: '[0-9a-f]{21,80}' }
 
 send_message:
     path: /message/send/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_send::send' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 test_send_message:
     path: /message/send_test/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_send::send' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 message_send_status:
     path: /message/send_status/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_report::status' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 message_report:
     path: /message/report/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_report::report' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 message_view:
     path: /message/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_message::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 message_edit:
     path: /message/edit/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_admin::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 message_copy:
     path: /message/copy/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_admin::copy' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 message_delete:
     path: /message/delete/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 create_campaign:
     path: /campaign/create/{schema}/
@@ -102,26 +119,32 @@ subscriber_unsubscribe_all_future:
 edit_campaign_query:
     path: /campaign/edit_query/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_campaign_rules::edit_query' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 campaign_query:
     path: /campaign/query/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_campaign_rules::query' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 edit_campaign:
     path: /campaign/edit/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_campaign_admin::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 delete_campaign:
     path: /campaign/delete/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_campaign_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 campaign_list_members:
     path: /campaign/members/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_campaign_campaign::members' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 view_campaign:
     path: /campaign/{guid}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_campaign_campaign::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 log_bounce:
     path: /logger/bounce/

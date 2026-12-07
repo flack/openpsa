@@ -5,14 +5,17 @@ projects_report_get:
 projects_edit_report_guid:
     path: /projects/edit/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_projects_report::query_form' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 projects_report_guid_file:
     path: /projects/{guid}/{file}
     defaults: { _controller: 'org_openpsa_reports_handler_projects_report::generator' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 projects_report_guid:
     path: /projects/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_projects_report::generator' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 projects_report:
     path: /projects/
@@ -21,14 +24,17 @@ projects_report:
 sales_edit_report_guid:
     path: /sales/edit/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_sales_report::query_form' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 sales_report_guid_file:
     path: /sales/{guid}/{file}
     defaults: { _controller: 'org_openpsa_reports_handler_sales_report::generator' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 sales_report_guid:
     path: /sales/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_sales_report::generator' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 sales_report:
     path: /sales/
@@ -37,14 +43,17 @@ sales_report:
 invoices_edit_report_guid:
     path: /invoices/edit/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_invoices_report::query_form' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoices_report_guid_file:
     path: /invoices/{guid}/{file}
     defaults: { _controller: 'org_openpsa_reports_handler_invoices_report::generator' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoices_report_guid:
     path: /invoices/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_invoices_report::generator' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 invoices_report:
     path: /invoices/
@@ -57,6 +66,7 @@ csv_export:
 delete_report:
     path: /delete/{guid}/
     defaults: { _controller: 'org_openpsa_reports_handler_common::delete_report' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 frontpage:
     path: /

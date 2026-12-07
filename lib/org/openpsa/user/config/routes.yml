@@ -5,6 +5,7 @@ user_list:
 user_list_members:
     path: /members/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_list::list' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_list_json:
     path: /json/
@@ -13,26 +14,32 @@ user_list_json:
 user_list_json_members:
     path: /json/members/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_list::json' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_view:
     path: /view/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_edit:
     path: /edit/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_delete:
     path: /delete/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_delete::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 person_notifications:
     path: /person/notifications/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_notifications::notifications' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_privileges:
     path: /privileges/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_privileges::privileges' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 user_create:
     path: /create/
@@ -41,26 +48,32 @@ user_create:
 user_create_group:
     path: /create/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_create::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 account_create:
     path: /account/create/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_account::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 account_edit:
     path: /account/edit/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_account::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 account_welcome:
     path: /account/welcome/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_account::welcome_email' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 account_delete:
     path: /account/delete/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_account::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 account_su:
     path: /account/su/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_person_account::su' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 lostpassword:
     path: /lostpassword/
@@ -77,20 +90,25 @@ group_create:
 group_view:
     path: /group/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_group_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_edit:
     path: /group/edit/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_group_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_delete:
     path: /group/delete/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_group_delete::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_notifications:
     path: /group/notifications/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_group_notifications::notifications' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_privileges:
     path: /group/privileges/{guid}/
     defaults: { _controller: 'org_openpsa_user_handler_group_privileges::privileges' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 

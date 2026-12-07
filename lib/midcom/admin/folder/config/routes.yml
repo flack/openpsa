@@ -21,10 +21,12 @@ unapprove:
 metadata:
     path: /metadata/{guid}/
     defaults: { _controller: 'midcom_admin_folder_handler_metadata::metadata' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 move:
     path: /move/{guid}/
     defaults: { _controller: 'midcom_admin_folder_handler_move::move' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 order:
     path: /order/

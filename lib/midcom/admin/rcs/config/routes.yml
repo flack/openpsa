@@ -1,15 +1,19 @@
 history:
     path: /{guid}/
     defaults: { _controller: 'midcom_admin_rcs_handler_rcs::history' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 preview:
     path: /preview/{guid}/{revision}/
     defaults: { _controller: 'midcom_admin_rcs_handler_rcs::preview' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 diff:
     path: /diff/{guid}/{revision1}/{revision2}/
     defaults: { _controller: 'midcom_admin_rcs_handler_rcs::diff' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 restore:
     path: /restore/{guid}/{revision}/
     defaults: { _controller: 'midcom_admin_rcs_handler_rcs::restore' }
+    requirements: { guid: '[0-9a-f]{21,80}' }

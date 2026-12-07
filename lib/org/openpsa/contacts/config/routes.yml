@@ -13,10 +13,12 @@ mycontacts:
 mycontacts_add:
     path: /mycontacts/add/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_mycontacts::add' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 mycontacts_remove:
     path: /mycontacts/remove/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_mycontacts::remove' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 search_autocomplete:
     path: /search/autocomplete/
@@ -33,34 +35,42 @@ group_new:
 group_new_subgroup:
     path: /group/create/{type}/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_create::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_edit:
     path: /group/edit/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_view:
     path: /group/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_view_json:
     path: /group/json/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_view::json' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_update_member_title:
     path: /group/update_member_title/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_action::update_member_title' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_members:
     path: /group/members/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_action::members' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_subgroups:
     path: /group/subgroups/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_action::subgroups' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 person_new_group:
     path: /person/create/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_person_create::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 person_new:
     path: /person/create/
@@ -69,18 +79,22 @@ person_new:
 person_view:
     path: /person/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_person_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 person_edit:
     path: /person/edit/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_person_admin::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 person_delete:
     path: /person/delete/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_person_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 group_memberships:
     path: /person/memberships/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_person_view::group_memberships' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 person_rest:
     path: /rest/person/

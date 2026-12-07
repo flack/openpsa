@@ -46,6 +46,7 @@ preferences_ajax:
 preferences_guid:
     path: /preferences/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_preferences::preferences' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 type:
     path: /{type}/
@@ -58,42 +59,52 @@ trash_type:
 object_open:
     path: /object/open/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_manage::open' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_view:
     path: /object/view/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_manage::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_edit:
     path: /object/edit/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_manage::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_metadata:
     path: /object/metadata/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_metadata::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_parameters:
     path: /object/parameters/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_parameters::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_permissions:
     path: /object/permissions/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_permissions::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_copy:
     path: /object/copy/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_manage::copy' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_attachments:
     path: /object/attachments/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_attachments::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_attachments_edit:
     path: /object/attachments/{guid}/{filename}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_attachments::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_attachments_delete:
     path: /object/attachments/delete/{guid}/{filename}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_attachments::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_create_chooser:
     path: /object/create/chooser/{type}/
@@ -102,6 +113,7 @@ object_create_chooser:
 object_create:
     path: /object/create/{type}/{parent_guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_manage::create' }
+    requirements: { parent_guid: '[0-9a-f]{21,80}' }
 
 object_create_toplevel:
     path: /object/create/{type}/
@@ -110,23 +122,29 @@ object_create_toplevel:
 object_delete:
     path: /object/delete/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_manage::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_deleted:
     path: /object/deleted/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_deleted::deleted' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_rcs_history:
     path: /object/rcs/{guid}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_rcs::history' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_rcs_preview:
     path: /object/rcs/preview/{guid}/{revision}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_rcs::preview' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
     
 object_rcs_diff:
     path: /object/rcs/diff/{guid}/{revision1}/{revision2}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_rcs::diff' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 object_rcs_restore:
     path: /object/rcs/restore/{guid}/{revision}/
     defaults: { _controller: 'midgard_admin_asgard_handler_object_rcs::restore' }
+    requirements: { guid: '[0-9a-f]{21,80}' }

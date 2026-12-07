@@ -10,10 +10,12 @@ list_customer:
 salesproject_edit:
     path: /salesproject/edit/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_edit::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 salesproject_delete:
     path: /salesproject/delete/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_edit::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 salesproject_new:
     path: /salesproject/new/
@@ -22,6 +24,7 @@ salesproject_new:
 salesproject_new_customer:
     path: /salesproject/new/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_edit::new' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 salesproject_customers:
     path: /salesproject/customers/
@@ -35,6 +38,7 @@ salesproject_itemedit:
 salesproject_view:
     path: /salesproject/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 salesproject_deliverable_action:
     path: /salesproject/action/{action}/
@@ -45,27 +49,33 @@ salesproject_deliverable_action:
 deliverable_add:
     path: /deliverable/add/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_deliverable_add::add' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 deliverable_run_cycle:
     path: /deliverable/run_cycle/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_deliverable_view::run_cycle' }
     methods: [POST]
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 deliverable_edit:
     path: /deliverable/edit/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_deliverable_admin::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 deliverable_delete:
     path: /deliverable/delete/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_deliverable_admin::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 deliverable_list_product:
     path: /deliverable/list/product/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_deliverable_list::product' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 deliverable_view:
     path: /deliverable/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_deliverable_view::view' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 deliverable_rest:
     path: /rest/deliverable/
@@ -82,12 +92,15 @@ frontpage:
 create_offer:
     path: /salesproject/offer/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_offer::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 edit_offer:
     path: /salesproject/offer/edit/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_offer::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 delete_offer:
     path: /salesproject/offer/delete/{guid}/
     defaults: { _controller: 'org_openpsa_sales_handler_offer::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 

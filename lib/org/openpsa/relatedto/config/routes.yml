@@ -1,21 +1,22 @@
 render_sort:
     path: /render/{guid}/{mode}/{sort}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_relatedto::render' }
-    requirements: { mode: 'in|out|both' }
+    requirements: { mode: 'in|out|both', guid: '[0-9a-f]{21,80}' }
 
 render:
     path: /render/{guid}/{mode}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_relatedto::render' }
-    requirements: { mode: 'in|out|both' }
+    requirements: { mode: 'in|out|both', guid: '[0-9a-f]{21,80}' }
 
 delete:
     path: /delete/{guid}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_relatedto::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 ajax_object:
     path: /ajax/{mode}/{guid}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_relatedto::ajax' }
-    requirements: { mode: 'confirm|deny' }
+    requirements: { mode: 'confirm|deny', guid: '[0-9a-f]{21,80}' }
 
 journal_entry_list:
     path: /journalentry/list/{time}/
@@ -28,18 +29,22 @@ journal_entry_xml:
 journal_entry_create:
     path: /journalentry/create/{guid}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_journal_entry::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 journal_entry_edit:
     path: /journalentry/edit/{guid}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_journal_entry::edit' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 journal_entry_delete:
     path: /journalentry/delete/{guid}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_journal_entry::delete' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 journal_entry:
     path: /journalentry/{guid}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_journal_list::object' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
 
 journal_entry_rest:
     path: /rest/journalentry/
