@@ -8,12 +8,12 @@
         </property>
 
         <!-- What is the notification about -->
-        <property name="component" type="string" index="yes">
+        <property name="component" type="string">
             <description>
                 Component that sent the notification
             </description>
         </property>
-        <property name="componentaction" type="string" index="yes">
+        <property name="componentaction" type="string">
             <description>
                 Component's action that sent the notification
             </description>
@@ -47,7 +47,7 @@
                 Full notification text
             </description>
         </property>
-        <property name="objectguid" type="guid" index="yes">
+        <property name="objectguid" type="guid">
             <description>
                 GUID of object the notification is about
             </description>

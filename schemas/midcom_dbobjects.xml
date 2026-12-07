@@ -8,16 +8,16 @@
         <property name="objectguid" type="guid" parentfield="objectguid">
             <description>GUID of the object the privilege applies to</description>
         </property>
-        <property name="privilegename" field="name" type="string" index="yes">
+        <property name="privilegename" field="name" type="string">
             <description>Name of the privilege (for example `midgard:create`)</description>
         </property>
         <property name="assignee" type="string" index="yes">
             <description>Assignee of the privilege, for instance user or group identifier</description>
         </property>
-        <property name="classname" type="string" index="yes">
+        <property name="classname" type="string">
             <description>MgdSchema class the privilege applies to, in case of class-level privileges</description>
         </property>
-        <property name="value" type="integer" index="yes">
+        <property name="value" type="integer">
             <description>
                 Value of the privilege:
 

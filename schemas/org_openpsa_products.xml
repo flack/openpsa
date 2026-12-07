@@ -12,7 +12,7 @@
         <property name="description" type="text"/>
 
         <!-- Pricing information -->
-        <property name="price" type="float" index="yes"/>
+        <property name="price" type="float"/>
         <property name="unit" type="string"/>
         <property name="cost" type="string"/>
         <property name="costType" type="string"/>
@@ -30,7 +30,7 @@
         <!-- Common OpenPSA properties -->
 
         <!-- Used to a) distinguish OpenPSA objects in QB b) store object "subtype" (goods, service, component) -->
-        <property name="orgOpenpsaObtype" type="integer" index="yes"/>
+        <property name="orgOpenpsaObtype" type="integer"/>
 
         <!-- /Common OpenPSA properties -->
     </type>

@@ -29,7 +29,7 @@
                 Tagged object's GUID
             </description>
         </property>
-        <property name="fromComponent" type="string" index="yes">
+        <property name="fromComponent" type="string">
             <description>
                 Tagged object's component
             </description>
@@ -44,7 +44,7 @@
                 Link to the tag object
             </description>
         </property>
-        <property name="context" type="string" index="yes">
+        <property name="context" type="string">
             <description>
                 Context to be used with machine tags
             </description>

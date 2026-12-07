@@ -16,7 +16,7 @@
         <property name="date" type="integer" index="yes"/>
 
         <property name="reportType" type="string"/>
-        <property name="invoiceable" type="boolean" index="yes"/>
+        <property name="invoiceable" type="boolean"/>
     </type>
 
 </Schema>

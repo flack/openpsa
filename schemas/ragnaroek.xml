@@ -46,7 +46,7 @@
         <property name="extra3"   type="string">
             <description>Extra string field</description>
         </property>
-        <property name="type"     type="integer" index="yes">
+        <property name="type"     type="integer">
             <description>Type of the article</description>
         </property>
         <property name="up"       type="unsigned integer" link="midgard_article:id" upfield="up">
@@ -89,7 +89,7 @@
         <property name="style"    type="string" index="yes">
             <description>MidCOM style path for the topic</description>
         </property>
-        <property name="styleInherit"    type="boolean" field="style_inherit" index="yes">
+        <property name="styleInherit"    type="boolean" field="style_inherit">
             <description>Whether the MidCOM style should be inherited to subtopics</description>
         </property>
         <property name="title"    type="string">

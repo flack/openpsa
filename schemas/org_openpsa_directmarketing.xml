@@ -19,7 +19,7 @@
         <property name="id" type="unsigned integer" primaryfield="id" />
         <property name="person" link="org_openpsa_person:id" reverse="no" type="unsigned integer" />
         <property name="campaign" link="org_openpsa_campaign:id" type="unsigned integer" />
-        <property name="suspended" type="integer" index="yes" />
+        <property name="suspended" type="integer" />
         <!-- Common OpenPSA properties -->
 
         <!-- Used to a) distinguish OpenPSA objects in QB b) store object "subtype" (project vs task etc) -->

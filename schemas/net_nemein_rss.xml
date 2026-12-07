@@ -10,11 +10,11 @@
         <!-- Whether to keep items removed from the feed -->
         <property name="keepremoved" type="boolean"/>
         <!-- Whether to auto-approve new items from feed -->
-        <property name="autoapprove" type="boolean" index="yes"/>
+        <property name="autoapprove" type="boolean"/>
         
         <!-- cached data -->
-        <property name="latestupdate" type="integer" index="yes"/>
-        <property name="latestfetch" type="integer" index="yes"/>
+        <property name="latestupdate" type="integer"/>
+        <property name="latestfetch" type="integer"/>
         <!-- /cached data -->       
     </type>
 </Schema>

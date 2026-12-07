@@ -50,9 +50,9 @@
         <property name="id" type="unsigned integer" primaryfield="id">
             <description>Local non-replication-safe database identifier</description>
         </property>
-        <property name="objectGuid" type="guid" index="yes"/>
+        <property name="objectGuid" type="guid"/>
         <property name="project" parentfield="project" link="org_openpsa_project:id" type="unsigned integer"/>
-        <property name="role" type="integer" index="yes"/>
+        <property name="role" type="integer"/>
         <property name="description" type="string"/>
         <property name="person" link="midgard_person:id" type="unsigned integer" />
         <property name="status" type="integer"/>
@@ -116,7 +116,7 @@
         </property>
         <property name="task" link="org_openpsa_task:id" type="unsigned integer" parentfield="task"/>
         <property name="targetPerson" link="midgard_person:id" type="unsigned integer"/>
-        <property name="type" type="integer" index="yes"/>
+        <property name="type" type="integer"/>
         <property name="comment" type="text" />
     </type>
 

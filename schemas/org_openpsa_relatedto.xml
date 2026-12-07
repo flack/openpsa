@@ -4,13 +4,13 @@
         <property name="id" type="unsigned integer" primaryfield="id">
             <description>Local non-replication-safe database identifier</description>
         </property>
-        <property name="fromComponent" type="string" index="yes"/>
-        <property name="fromGuid" type="guid" index="yes"/>
-        <property name="fromClass" type="string" index="yes"/>
+        <property name="fromComponent" type="string"/>
+        <property name="fromGuid" type="guid"/>
+        <property name="fromClass" type="string"/>
         <property name="fromExtra" type="text"/>
-        <property name="toComponent" type="string" index="yes"/>
-        <property name="toGuid" type="guid" index="yes"/>
-        <property name="toClass" type="string" index="yes"/>
+        <property name="toComponent" type="string"/>
+        <property name="toGuid" type="guid"/>
+        <property name="toClass" type="string"/>
         <property name="toExtra" type="text"/>
         <property name="status" type="integer"/>
     </type>
@@ -19,7 +19,7 @@
         <property name="id" type="unsigned integer" primaryfield="id">
             <description>Local non-replication-safe database identifier</description>
         </property>
-        <property name="linkGuid" type="guid" index="yes" parentfield="linkGuid" />
+        <property name="linkGuid" type="guid" parentfield="linkGuid" />
         <property name="title" type="string" />
         <property name="text" type="text" />
         <property name="followUp" type="integer">
