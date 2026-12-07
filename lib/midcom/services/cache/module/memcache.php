@@ -48,6 +48,11 @@ class midcom_services_cache_module_memcache extends midcom_services_cache_module
      */
     private array $_data_groups = [];
 
+    /**
+     * In-request copy of PARENT data, saves backend roundtrips for repeated lookups
+     */
+    private array $parent_data = [];
+
     public function __construct(midcom_config $config, AdapterInterface $backend)
     {
         parent::__construct($backend);
@@ -57,8 +62,18 @@ class midcom_services_cache_module_memcache extends midcom_services_cache_module
     /**
      * {@inheritDoc}
      */
+    public function invalidate_all()
+    {
+        $this->parent_data = [];
+        parent::invalidate_all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function invalidate(string $guid, ?midcom_core_dbaobject $object = null)
     {
+        unset($this->parent_data[$guid]);
         foreach ($this->_data_groups as $group) {
             if ($group == 'ACL') {
                 $this->backend->deleteItem("{$group}-SELF-{$guid}");
@@ -114,7 +129,14 @@ class midcom_services_cache_module_memcache extends midcom_services_cache_module
      */
     public function lookup_parent_data(string $guid)
     {
-        return $this->get('PARENT', $guid);
+        if (!isset($this->parent_data[$guid])) {
+            $data = $this->get('PARENT', $guid);
+            if ($data === false) {
+                return false;
+            }
+            $this->parent_data[$guid] = $data;
+        }
+        return $this->parent_data[$guid];
     }
 
     /**
@@ -123,6 +145,7 @@ class midcom_services_cache_module_memcache extends midcom_services_cache_module
      */
     public function update_parent_data(string $object_guid, array $parent_data)
     {
+        $this->parent_data[$object_guid] = $parent_data;
         $this->put('PARENT', $object_guid, $parent_data);
     }
 }
