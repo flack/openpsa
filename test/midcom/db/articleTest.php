@@ -67,4 +67,20 @@ class articleTest extends openpsa_testcase
         $parent1 = $article1->get_parent();
         $this->assertEquals($parent1->guid, self::$_topic->guid);
     }
+
+    public function test_get_parent_after_move()
+    {
+        $topic2 = $this->create_object(midcom_db_topic::class);
+        $article = $this->create_object(midcom_db_article::class, ['topic' => self::$_topic->id]);
+        $this->assertEquals(self::$_topic->guid, $article->get_parent()->guid);
+        $this->assertEquals([midcom_db_topic::class, self::$_topic->guid], midcom::get()->dbfactory->get_parent_data($article->guid, midcom_db_article::class));
+
+        midcom::get()->auth->request_sudo('midcom.core');
+        $article->topic = $topic2->id;
+        $this->assertTrue($article->update());
+        midcom::get()->auth->drop_sudo();
+
+        $this->assertEquals($topic2->guid, $article->get_parent()->guid);
+        $this->assertEquals([midcom_db_topic::class, $topic2->guid], midcom::get()->dbfactory->get_parent_data($article->guid, midcom_db_article::class));
+    }
 }

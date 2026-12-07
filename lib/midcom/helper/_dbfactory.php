@@ -207,16 +207,11 @@ class midcom_helper__dbfactory
     private function get_parent_data_uncached(midcom_core_dbaobject $object) : array
     {
         $candidates = $this->_get_parent_candidates($object->__mgdschema_class_name__);
+        $values = [];
         foreach ($candidates as $data) {
-            if ($data['target_property'] === 'guid') {
-                return $this->get_data_from_guid($object->{$data['source_property']});
-            }
-            $parent_guid = $this->_load_guid($data['target_class'], $data['target_property'], $object->{$data['source_property']});
-            if ($parent_guid) {
-                return [$data['target_class'], $parent_guid];
-            }
+            $values[$data['source_property']] = $object->{$data['source_property']};
         }
-        return ['', null];
+        return $this->resolve_parent_data($candidates, $values);
     }
 
     /**
@@ -227,21 +222,35 @@ class midcom_helper__dbfactory
     {
         $class_name = $this->dbclassloader->get_mgdschema_class_name_for_midcom_class($class_name);
         $candidates = $this->_get_parent_candidates($class_name);
+        if (empty($candidates)) {
+            return ['', null];
+        }
 
+        // Fetch all link values in one query
+        $mc = new midgard_collector($class_name, 'guid', $object_guid);
+        $mc->set_key_property('guid');
         foreach ($candidates as $data) {
-            $mc = new midgard_collector($class_name, 'guid', $object_guid);
-            $mc->set_key_property($data['source_property']);
-            $mc->execute();
+            $mc->add_value_property($data['source_property']);
+        }
+        $mc->execute();
 
-            if ($link_values = $mc->list_keys()) {
-                if ($data['target_property'] === 'guid') {
-                    return $this->get_data_from_guid(key($link_values));
-                }
+        $values = $mc->get($object_guid);
+        if (!$values) {
+            return ['', null];
+        }
+        return $this->resolve_parent_data($candidates, $values);
+    }
 
-                $parent_guid = $this->_load_guid($data['target_class'], $data['target_property'], key($link_values));
-                if ($parent_guid) {
-                    return [$data['target_class'], $parent_guid];
-                }
+    private function resolve_parent_data(array $candidates, array $values) : array
+    {
+        foreach ($candidates as $data) {
+            $link_value = $values[$data['source_property']];
+            if ($data['target_property'] === 'guid') {
+                return $this->get_data_from_guid((string) $link_value);
+            }
+            $parent_guid = $this->_load_guid($data['target_class'], $data['target_property'], $link_value);
+            if ($parent_guid) {
+                return [$data['target_class'], $parent_guid];
             }
         }
         return ['', null];
