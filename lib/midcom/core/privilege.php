@@ -46,7 +46,7 @@ class midcom_core_privilege
     /**
      * Cached actual midcom_core_privilege_db data for this privilege.
      */
-    private array $__privilege = [
+    private array $data = [
         'guid' => '',
         'objectguid' => '',
         'privilegename'=> '',
@@ -59,17 +59,12 @@ class midcom_core_privilege
     /**
      * The actual object for this privilege.
      */
-    private ?midcom_core_privilege_db $__privilege_object = null;
-
-    /**
-     * GUID of the midcom_core_privilege_db object, used when values are retrieved via collector instead of QB
-     */
-    private string $__guid = '';
+    private ?midcom_core_privilege_db $db_object = null;
 
     /**
      * Cached content object, based on $objectguid.
      */
-    private ?midcom_core_dbaobject $__cached_object = null;
+    private ?midcom_core_dbaobject $content_object = null;
 
     /**
      * The Default constructor creates an empty privilege, if you specify
@@ -79,7 +74,7 @@ class midcom_core_privilege
     {
         if (is_array($src)) {
             // Store given values to our privilege array
-            $this->__privilege = array_merge($this->__privilege, $src);
+            $this->data = array_merge($this->data, $src);
         } else {
             $this->_load($src);
             if ($src !== null) {
@@ -91,31 +86,27 @@ class midcom_core_privilege
     // Magic getter and setter for object property mapping
     public function __get($property)
     {
-        return $this->__privilege[$property] ?? null;
+        return $this->data[$property] ?? null;
     }
 
     public function __set($property, $value)
     {
-        $this->__privilege[$property] = $value;
+        $this->data[$property] = $value;
     }
 
     public function __isset($property)
     {
-        return isset($this->__privilege[$property]);
+        return isset($this->data[$property]);
     }
 
     public function __serialize() : array
     {
-        return [
-            'privilege' => $this->__privilege,
-            'guid' => $this->__guid
-        ];
+        return $this->data;
     }
 
     public function __unserialize(array $data) : void
     {
-        $this->__privilege = $data['privilege'];
-        $this->__guid = $data['guid'];
+        $this->data = $data;
     }
 
     /**
@@ -123,14 +114,14 @@ class midcom_core_privilege
      */
     private function get_object() : ?midcom_core_dbaobject
     {
-        if ($this->__cached_object === null) {
+        if ($this->content_object === null) {
             try {
-                $this->__cached_object = midcom::get()->dbfactory->get_object_by_guid($this->objectguid);
+                $this->content_object = midcom::get()->dbfactory->get_object_by_guid($this->objectguid);
             } catch (midcom_error) {
                 return null;
             }
         }
-        return $this->__cached_object;
+        return $this->content_object;
     }
 
     /**
@@ -138,7 +129,7 @@ class midcom_core_privilege
      */
     public function set_object(midcom_core_dbaobject $object)
     {
-        $this->__cached_object = $object;
+        $this->content_object = $object;
         $this->objectguid = $object->guid;
     }
 
@@ -150,7 +141,7 @@ class midcom_core_privilege
      */
     public function does_privilege_apply(string $user_id) : bool
     {
-        switch ($this->__privilege['assignee']) {
+        switch ($this->data['assignee']) {
             case 'EVERYONE':
                 return true;
             case 'ANONYMOUS':
@@ -158,12 +149,12 @@ class midcom_core_privilege
             case 'USERS':
                 return !in_array($user_id, ['EVERYONE', 'ANONYMOUS']);
             default:
-                if ($this->__privilege['assignee'] == $user_id) {
+                if ($this->data['assignee'] == $user_id) {
                     return true;
                 }
-                if (str_starts_with($this->__privilege['assignee'], 'group:')) {
+                if (str_starts_with($this->data['assignee'], 'group:')) {
                     if ($user = midcom::get()->auth->get_user($user_id)) {
-                        return $user->is_in_group($this->__privilege['assignee']);
+                        return $user->is_in_group($this->data['assignee']);
                     }
                 }
                 return false;
@@ -175,8 +166,8 @@ class midcom_core_privilege
      */
     public function get_scope() : int
     {
-        if (defined('MIDCOM_PRIVILEGE_SCOPE_' . $this->__privilege['assignee'])) {
-            return constant('MIDCOM_PRIVILEGE_SCOPE_' . $this->__privilege['assignee']);
+        if (defined('MIDCOM_PRIVILEGE_SCOPE_' . $this->data['assignee'])) {
+            return constant('MIDCOM_PRIVILEGE_SCOPE_' . $this->data['assignee']);
         }
         if ($assignee = $this->get_assignee()) {
             return $assignee->scope;
@@ -299,7 +290,7 @@ class midcom_core_privilege
         }
         if (   !$object->can_do('midgard:update')
             || !$object->can_do('midgard:privileges')) {
-            debug_add("Insufficient privileges on the content object with the GUID '{$this->__guid}', midgard:update and midgard:privileges required.",
+            debug_add("Insufficient privileges on the content object with the GUID '{$this->objectguid}', midgard:update and midgard:privileges required.",
                 MIDCOM_LOG_INFO);
             return false;
         }
@@ -462,37 +453,35 @@ class midcom_core_privilege
     {
         if ($src instanceof midcom_core_privilege_db) {
             // Got a privilege object as argument, use that
-            $this->__guid = $src->guid;
-            $this->__privilege_object = $src;
+            $this->db_object = $src;
         } elseif (is_string($src) && mgd_is_guid($src)) {
-            $this->__guid = $src;
-            $this->__privilege_object = new midcom_core_privilege_db($src);
+            $this->db_object = new midcom_core_privilege_db($src);
         } else {
             // Have a nonpersistent privilege
-            $this->__privilege_object = new midcom_core_privilege_db();
+            $this->db_object = new midcom_core_privilege_db();
         }
     }
 
     private function _sync_to_db_object()
     {
-        if (!$this->__privilege_object) {
+        if (!$this->db_object) {
             $this->_load($this->guid);
         }
-        $this->__privilege_object->objectguid = $this->objectguid;
-        $this->__privilege_object->privilegename = $this->privilegename;
-        $this->__privilege_object->assignee = $this->assignee;
-        $this->__privilege_object->classname = $this->classname;
-        $this->__privilege_object->value = $this->value;
+        $this->db_object->objectguid = $this->objectguid;
+        $this->db_object->privilegename = $this->privilegename;
+        $this->db_object->assignee = $this->assignee;
+        $this->db_object->classname = $this->classname;
+        $this->db_object->value = $this->value;
     }
 
     private function _sync_from_db_object()
     {
-        $this->objectguid = $this->__privilege_object->objectguid;
-        $this->privilegename = $this->__privilege_object->privilegename;
-        $this->assignee = $this->__privilege_object->assignee;
-        $this->classname = $this->__privilege_object->classname;
-        $this->value = $this->__privilege_object->value;
-        $this->guid = $this->__privilege_object->guid;
+        $this->objectguid = $this->db_object->objectguid;
+        $this->privilegename = $this->db_object->privilegename;
+        $this->assignee = $this->db_object->assignee;
+        $this->classname = $this->db_object->classname;
+        $this->value = $this->db_object->value;
+        $this->guid = $this->db_object->guid;
     }
 
     /**
@@ -504,15 +493,15 @@ class midcom_core_privilege
     {
         if (!$this->validate()) {
             debug_add('This privilege failed to validate, rejecting it, see the debug log for details.', MIDCOM_LOG_WARN);
-            $this->__cached_object = null;
-            debug_print_r('Privilege dump (w/o cached object):', $this);
+            $this->content_object = null;
+            debug_print_r('Privilege dump (w/o content object):', $this);
             return false;
         }
 
         $this->_sync_to_db_object();
 
         if ($this->value == MIDCOM_PRIVILEGE_INHERIT) {
-            if ($this->__guid) {
+            if ($this->guid) {
                 // Already a persistent record, drop it.
                 return $this->drop();
             }
@@ -520,7 +509,7 @@ class midcom_core_privilege
             // exit silently, as this is the desired final state.
             $object = $this->get_object();
             $privilege = self::get_privilege($object, $this->privilegename, $this->assignee, $this->classname);
-            if (!empty($privilege->__guid)) {
+            if (!empty($privilege->guid)) {
                 if (!$privilege->drop()) {
                     return false;
                 }
@@ -529,8 +518,8 @@ class midcom_core_privilege
             return true;
         }
 
-        if ($this->__guid) {
-            if (!$this->__privilege_object->update()) {
+        if ($this->guid) {
+            if (!$this->db_object->update()) {
                 return false;
             }
             $this->_invalidate_cache();
@@ -539,7 +528,7 @@ class midcom_core_privilege
 
         $object = $this->get_object();
         $privilege = self::get_privilege($object, $this->privilegename, $this->assignee, $this->classname);
-        if (!empty($privilege->__guid)) {
+        if (!empty($privilege->guid)) {
             if ($privilege->value != $this->value) {
                 $privilege->value = $this->value;
                 if (!$privilege->store()) {
@@ -548,7 +537,7 @@ class midcom_core_privilege
                 }
                 $this->_invalidate_cache();
             }
-            $this->__guid = $privilege->__guid;
+            $this->guid = $privilege->guid;
             $this->objectguid = $privilege->objectguid;
             $this->privilegename = $privilege->privilegename;
             $this->assignee = $privilege->assignee;
@@ -557,11 +546,11 @@ class midcom_core_privilege
             return true;
         }
 
-        if (!$this->__privilege_object->create()) {
+        if (!$this->db_object->create()) {
             debug_add('Creating new privilege failed: ' . midcom_connection::get_error_string(), MIDCOM_LOG_WARN);
             return false;
         }
-        $this->__guid = $this->__privilege_object->guid;
+        $this->guid = $this->db_object->guid;
         $this->_invalidate_cache();
         return true;
     }
@@ -582,7 +571,7 @@ class midcom_core_privilege
     {
         $this->_sync_to_db_object();
 
-        if (!$this->__guid) {
+        if (!$this->guid) {
             debug_add('We are not stored, GUID is empty. Ignoring silently.');
             return true;
         }
@@ -593,18 +582,12 @@ class midcom_core_privilege
             return false;
         }
 
-        if (!$this->__privilege_object->guid) {
-            // We created this via collector, instantiate a new one
-            $privilege = new midcom_core_privilege($this->__guid);
-            return $privilege->drop();
-        }
-
-        if (!$this->__privilege_object->purge()) {
+        if (!$this->db_object->purge()) {
             debug_add('Failed to delete privilege record, aborting. Error: ' . midcom_connection::get_error_string(), MIDCOM_LOG_ERROR);
             return false;
         }
 
-        debug_add("Deleted privilege record {$this->__guid} ({$this->__privilege_object->objectguid} {$this->__privilege_object->privilegename} {$this->__privilege_object->assignee} {$this->__privilege_object->value}");
+        debug_add("Deleted privilege record {$this->guid} ({$this->db_object->objectguid} {$this->db_object->privilegename} {$this->db_object->assignee} {$this->db_object->value}");
 
         $this->_invalidate_cache();
         $this->value = MIDCOM_PRIVILEGE_INHERIT;
