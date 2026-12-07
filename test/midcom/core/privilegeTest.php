@@ -69,6 +69,34 @@ class privilegeTest extends openpsa_testcase
         midcom::get()->auth->drop_sudo();
     }
 
+    public function testSerialize_drops_objects()
+    {
+        midcom::get()->auth->request_sudo('midcom.core');
+
+        $person = $this->create_object(midcom_db_person::class);
+        $project = $this->create_object(org_openpsa_projects_project::class);
+        $assignee = 'user:' . $person->guid;
+
+        $this->assertTrue($project->set_privilege('midgard:read', $assignee, MIDCOM_PRIVILEGE_DENY));
+        // loaded via QB, so it holds the DB object
+        $privilege = midcom_core_privilege::get_privilege($project, 'midgard:read', $assignee);
+
+        $serialized = serialize($privilege);
+        $this->assertStringNotContainsString('midcom_core_privilege_db', $serialized);
+
+        $copy = unserialize($serialized);
+        foreach (['guid', 'objectguid', 'privilegename', 'assignee', 'classname', 'value'] as $field) {
+            $this->assertEquals($privilege->$field, $copy->$field, 'Difference in field ' . $field);
+        }
+
+        // the copy reloads its DB object on demand
+        $this->assertTrue($copy->drop());
+        $privilege = midcom_core_privilege::get_privilege($project, 'midgard:read', $assignee);
+        $this->assertEquals(MIDCOM_PRIVILEGE_INHERIT, $privilege->value);
+
+        midcom::get()->auth->drop_sudo();
+    }
+
     public static function providerStoreArray()
     {
         return [
