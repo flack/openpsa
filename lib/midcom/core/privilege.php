@@ -104,6 +104,20 @@ class midcom_core_privilege
         return isset($this->__privilege[$property]);
     }
 
+    public function __serialize() : array
+    {
+        return [
+            'privilege' => $this->__privilege,
+            'guid' => $this->__guid
+        ];
+    }
+
+    public function __unserialize(array $data) : void
+    {
+        $this->__privilege = $data['privilege'];
+        $this->__guid = $data['guid'];
+    }
+
     /**
      * Get the object referenced by the guid value of this privilege.
      */
