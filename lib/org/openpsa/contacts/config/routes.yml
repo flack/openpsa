@@ -31,11 +31,12 @@ search:
 group_new:
     path: /group/create/{type}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_create::create' }
+    requirements: { type: 'organization|group' }
 
 group_new_subgroup:
     path: /group/create/{type}/{guid}/
     defaults: { _controller: 'org_openpsa_contacts_handler_group_create::create' }
-    requirements: { guid: '[0-9a-f]{21,80}' }
+    requirements: { guid: '[0-9a-f]{21,80}', type: 'organization|group' }
 
 group_edit:
     path: /group/edit/{guid}/

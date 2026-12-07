@@ -48,6 +48,7 @@ hours_create_invoice:
 index_timestamp:
     path: /{timestamp}/
     defaults: { _controller: 'org_openpsa_expenses_handler_index::index' }
+    requirements: { timestamp: '\d{4}-\d{2}-\d{2}' }
 
 index:
     path: /

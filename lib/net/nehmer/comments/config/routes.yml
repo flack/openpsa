@@ -24,10 +24,12 @@ config:
 moderate:
     path: /moderate/{status}/
     defaults: { _controller: 'net_nehmer_comments_handler_admin::moderate' }
+    requirements: { status: 'reported_abuse|abuse|junk|latest|latest_new|latest_approved' }
 
 moderate_ajax:
     path: /moderate/ajax/{status}/
     defaults: { _controller: 'net_nehmer_comments_handler_admin::moderate_ajax' }
+    requirements: { status: 'reported_abuse|abuse|junk|latest|latest_new|latest_approved' }
 
 report_abuse:
     path: /report/abuse/{guid}/

@@ -9,6 +9,7 @@ list_projects_uninvoiced:
 list_json_type:
     path: /list/json/{type}/
     defaults: { _controller: 'org_openpsa_invoices_handler_list::json' }
+    requirements: { type: 'all|paid|unsent|overdue|open|default' }
 
 list_customer_all:
     path: /list/customer/all/{guid}/
@@ -31,6 +32,7 @@ invoice_new_nocustomer:
 invoice_new:
     path: /invoice/new/{company}/
     defaults: { _controller: 'org_openpsa_invoices_handler_invoice_crud::create' }
+    requirements: { company: '[0-9a-f]{21,80}' }
 
 invoice_edit:
     path: /invoice/edit/{guid}/

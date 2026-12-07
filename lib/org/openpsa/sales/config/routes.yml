@@ -6,6 +6,7 @@ list_state:
 list_customer:
     path: /list/customer/{customer}/
     defaults: { _controller: 'org_openpsa_sales_handler_list::list' }
+    requirements: { customer: '[0-9a-f]{21,80}' }
 
 salesproject_edit:
     path: /salesproject/edit/{guid}/

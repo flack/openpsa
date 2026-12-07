@@ -32,6 +32,7 @@ edit_product_group:
 create_group:
     path: /create/{group}/{schema}/
     defaults: { _controller: 'org_openpsa_products_handler_group_create::create' }
+    requirements: { group: '\d+' }
 
 create_product:
     path: /product/create/{schema}/
@@ -40,6 +41,7 @@ create_product:
 create_group_product:
     path: /product/create/{group}/{schema}/
     defaults: { _controller: 'org_openpsa_products_handler_product_create::create' }
+    requirements: { group: '\d+' }
 
 edit_product:
     path: /product/edit/{guid}/

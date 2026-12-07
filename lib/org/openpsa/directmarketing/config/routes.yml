@@ -31,6 +31,7 @@ export_csv:
 create_message:
     path: /message/create/{campaign}/{schema}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_create::create' }
+    requirements: { campaign: '[0-9a-f]{21,80}' }
 
 message_list_dynamic_type:
     path: /message/list/{type}/{guid}/
@@ -40,7 +41,7 @@ message_list_dynamic_type:
 compose4person:
     path: /message/compose/{guid}/{person}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_compose::compose' }
-    requirements: { guid: '[0-9a-f]{21,80}' }
+    requirements: { guid: '[0-9a-f]{21,80}', person: '[0-9a-f]{21,80}' }
 
 compose:
     path: /message/compose/{guid}/
@@ -50,7 +51,7 @@ compose:
 background_send_message:
     path: /message/send_bg/{guid}/{batch_number}/{job}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_message_send::send_bg' }
-    requirements: { batch_number: '\d+', guid: '[0-9a-f]{21,80}' }
+    requirements: { batch_number: '\d+', guid: '[0-9a-f]{21,80}', job: '[0-9a-f]{21,80}' }
 
 send_message:
     path: /message/send/{guid}/
@@ -99,22 +100,27 @@ create_campaign:
 list_campaign_person:
     path: /campaign/list/{person}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_subscriber::list' }
+    requirements: { person: '[0-9a-f]{21,80}' }
 
 subscriber_unsubscribe:
     path: /campaign/unsubscribe/{member}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_subscriber::unsubscribe' }
+    requirements: { member: '[0-9a-f]{21,80}' }
 
 subscriber_unsubscribe_ajax:
     path: /campaign/unsubscribe/ajax/{member}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_subscriber::unsubscribe_ajax' }
+    requirements: { member: '[0-9a-f]{21,80}' }
 
 subscriber_unsubscribe_all:
     path: /campaign/unsubscribe_all/{person}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_subscriber::unsubscribe_all' }
+    requirements: { person: '[0-9a-f]{21,80}' }
 
 subscriber_unsubscribe_all_future:
     path: /campaign/unsubscribe_all_future/{person}/{type}/
     defaults: { _controller: 'org_openpsa_directmarketing_handler_subscriber::unsubscribe_all' }
+    requirements: { person: '[0-9a-f]{21,80}' }
 
 edit_campaign_query:
     path: /campaign/edit_query/{guid}/

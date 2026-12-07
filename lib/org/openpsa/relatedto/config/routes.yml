@@ -21,6 +21,7 @@ ajax_object:
 journal_entry_list:
     path: /journalentry/list/{time}/
     defaults: { _controller: 'org_openpsa_relatedto_handler_journal_list::list' }
+    requirements: { time: '\d+' }
 
 journal_entry_xml:
     path: /journalentry/xml/

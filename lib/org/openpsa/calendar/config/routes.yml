@@ -9,6 +9,7 @@ filters_edit:
 agenda_day:
     path: /agenda/day/{timestamp}/
     defaults: { _controller: 'org_openpsa_calendar_handler_calendar::day' }
+    requirements: { timestamp: '\d{4}-\d{2}-\d{2}' }
 
 ical_user_feed:
     path: /ical/events/{username}/
@@ -30,6 +31,7 @@ new_event:
 new_event_with_resource:
     path: /event/new/{resource}/
     defaults: { _controller: 'org_openpsa_calendar_handler_event_create::create' }
+    requirements: { resource: '[0-9a-f]{21,80}' }
 
 event_view_raw:
     path: /event/raw/{guid}/
@@ -72,6 +74,7 @@ bookings:
 calendar_view_mode_date:
     path: /{mode}/{date}/
     defaults: { _controller: 'org_openpsa_calendar_handler_calendar::calendar' }
+    requirements: { date: '\d{4}-\d{2}-\d{2}' }
 
 config:
     path: /config/

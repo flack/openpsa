@@ -30,6 +30,7 @@ components_configuration_edit:
 components_configuration_edit_folder:
     path: /components/configuration/edit/{component}/{folder}/
     defaults: { _controller: 'midgard_admin_asgard_handler_component_configuration::edit' }
+    requirements: { folder: '[0-9a-f]{21,80}' }
 
 trash:
     path: /trash/
