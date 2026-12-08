@@ -8,6 +8,12 @@
     display: none;
 }
 
+/* Prevents flickering when multiple grids compete for space */
+html.midcom-grid-loading .wait-for-resize
+{
+    visibility: hidden;
+}
+
 .ui-jqgrid-titlebar > .ui-jqgrid-titlebar-maximize
 {
     vertical-align: middle;

@@ -72,18 +72,15 @@ $.jgrid.search.loadFilterDefaults = false;
 
 const midcom_grid_resize = {
     containment: '#content-text',
-    observer: null,
+    // run synchronously: the callback fires after layout, so size
+    // and scroll position can be adjusted before paint
+    observer: new ResizeObserver(() => midcom_grid_resize.run()),
     observed: new WeakSet(),
     pending: false,
     init: function() {
-        const content = document.querySelector(midcom_grid_resize.containment);
-
-        midcom_grid_resize.observer = new ResizeObserver(midcom_grid_resize.schedule);
-        if (content) {
-            // use border-box so that changes in the container's scrollbar don't trigger the observer
-            midcom_grid_resize.watch(content, {box: 'border-box'});
-        }
         midcom_grid_resize.discover();
+        // the observer callback runs in the same rendering update, before paint
+        document.documentElement.classList.remove('midcom-grid-loading');
         // pick up content that is added later (AJAX tabs etc.)
         new MutationObserver(midcom_grid_resize.discover).observe(document.body, {childList: true, subtree: true});
     },
@@ -96,6 +93,8 @@ const midcom_grid_resize = {
     discover: function() {
         const content = document.querySelector(midcom_grid_resize.containment);
         if (content) {
+            // use border-box so that changes in the container's scrollbar don't trigger the observer
+            midcom_grid_resize.watch(content, {box: 'border-box'});
             [...content.children].forEach(child => midcom_grid_resize.watch(child));
         }
         document.querySelectorAll('.full-width, .fill-height, .crop-height').forEach(item => midcom_grid_resize.watch(item));
@@ -223,15 +222,18 @@ const midcom_grid_resize = {
         var grids_content_height = 0,
             container_height = $(midcom_grid_resize.containment).height(),
             container_nongrid_height = 0,
-            visible_grids = 0,
             grid_heights = {},
             grid_boxes = [],
-            minimum_height = 21;
+            grid_minimums = {},
+            minimums_total = 0;
 
         if ($('#org_openpsa_resize_marker_end').length === 0) {
             $(midcom_grid_resize.containment)
                 .append('<div id="org_openpsa_resize_marker_end"></div>')
                 .prepend('<div id="org_openpsa_resize_marker_start"></div>');
+        } else if (!$('#org_openpsa_resize_marker_end').is(':last-child')) {
+            // grids are set up while the page is still being parsed, so content can end up after the marker
+            $('#org_openpsa_resize_marker_end').appendTo(midcom_grid_resize.containment);
         }
         container_nongrid_height = $('#org_openpsa_resize_marker_end').position().top - $('#org_openpsa_resize_marker_start').position().top;
 
@@ -250,9 +252,10 @@ const midcom_grid_resize = {
                 if (   grid_body.jqGrid('getGridParam', 'gridstate') === 'visible'
                     && $(this).is(':visible')) {
                     grid_heights[grid_body.attr('id')] = content_height;
+                    grid_minimums[grid_body.attr('id')] = midcom_grid_resize.get_minimum_height(grid_body, content_height);
+                    minimums_total += grid_minimums[grid_body.attr('id')];
                     grids_content_height += content_height;
                     container_nongrid_height -= grid_height;
-                    visible_grids++;
                     grid_boxes.push(grid_body.closest('.ui-jqgrid')[0]);
                 }
             }
@@ -265,7 +268,7 @@ const midcom_grid_resize = {
         var available_space = container_height - container_nongrid_height;
 
         if (   grids_content_height === 0
-            || available_space <= minimum_height * visible_grids) {
+            || available_space <= minimums_total) {
             return;
         }
 
@@ -278,10 +281,10 @@ const midcom_grid_resize = {
 
         $.each(grid_heights, function(grid_id, content_height) {
             var new_height = available_space * (content_height / grids_content_height);
-            if (new_height < minimum_height) {
-                available_space -= minimum_height;
+            if (new_height < grid_minimums[grid_id]) {
+                available_space -= grid_minimums[grid_id];
                 grids_content_height -= content_height;
-                set_param(grid_id, minimum_height);
+                set_param(grid_id, grid_minimums[grid_id]);
                 delete grid_heights[grid_id];
             }
         });
@@ -303,6 +306,20 @@ const midcom_grid_resize = {
                 }
             }
         }
+    },
+    get_minimum_height: function(grid_body, content_height) {
+        const default_minimum = 21,
+            rows = grid_body.find('tr:not(.jqgfirstrow)').filter(':visible');
+
+        if (rows.length === 0) {
+            return default_minimum;
+        }
+        const row_height = rows.first().outerHeight();
+        if (rows.length === 1) {
+            return Math.ceil(row_height);
+        }
+        // show a bit more than one row, so that it's obvious there is something to scroll to
+        return Math.min(content_height, Math.ceil(row_height + 12));
     },
     get_unused_space: function(boxes) {
         const container = document.querySelector(midcom_grid_resize.containment),
@@ -359,6 +376,9 @@ const midcom_grid_resize = {
         catch(e){}
     }
 };
+if (document.readyState === 'loading') {
+    document.documentElement.classList.add('midcom-grid-loading');
+}
 $(midcom_grid_resize.init);
 
 const midcom_grid_editable = {
@@ -689,6 +709,9 @@ const midcom_grid_helper = {
                 throw exception;
             }
         }
+        // start observing right away: setup runs inline while the page is parsed, and
+        // the browser may paint before DOM ready (and with it the MutationObserver)
+        midcom_grid_resize.discover();
     },
     save_grid_data: function() {
         var grid_maximized = false;
