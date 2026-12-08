@@ -38,6 +38,8 @@ class midcom_admin_folder_handler_order extends midcom_baseclasses_components_ha
 
         if ($request->request->has('f_navorder')) {
             $this->_topic->set_parameter('midcom.helper.nav', 'navorder', $request->request->get('f_navorder'));
+            // navorder is cached in NAP
+            midcom::get()->cache->invalidate($this->_topic);
         }
 
         // Success tells whether the update was successful or not. On default everything goes fine,

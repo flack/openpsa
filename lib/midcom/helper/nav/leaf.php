@@ -63,6 +63,7 @@ class midcom_helper_nav_leaf extends midcom_helper_nav_item
         }
 
         $this->data[MIDCOM_NAV_SORTABLE] ??= true;
+        $this->data[MIDCOM_NAV_VISIBILITY] = $this->get_onsite_visibility(($this->data[MIDCOM_NAV_OBJECT] ?? null)?->metadata);
 
         // Score
         if (!isset($this->data[MIDCOM_NAV_SCORE])) {

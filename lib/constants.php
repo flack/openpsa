@@ -48,6 +48,8 @@ const MIDCOM_NAV_ICON = 23;
 const MIDCOM_NAV_CONFIGURATION = 24;
 const MIDCOM_NAV_LEAFID = 25;
 const MIDCOM_NAV_SORTABLE = 26;
+const MIDCOM_NAV_NAVORDER = 27;
+const MIDCOM_NAV_VISIBILITY = 28;
 
 /**
  * MidCOM Component Context Keys

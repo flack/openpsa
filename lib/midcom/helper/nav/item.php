@@ -19,6 +19,7 @@
  * @property string $permalink
  * @property mixed $object
  * @property boolean $noentry
+ * @property array $visibility
  * @property int $nodeid
  * @package midcom.helper.nav
  */
@@ -92,24 +93,53 @@ abstract class midcom_helper_nav_item
             return false;
         }
 
-        $ret = true;
-
-        if (is_object($this->object)) {
-            // Check Hiding, Scheduling and Approval
-            if ($this->object->metadata) {
-                $ret = $this->object->metadata->is_object_visible_onsite();
-            } else {
-                // For some reason, the metadata for this object could not be retrieved. so we skip
-                // Approval/Visibility checks.
-                debug_add("No metadata available for {$this->type} {$this->guid}.", MIDCOM_LOG_INFO);
-            }
+        if ($this->is_hidden_onsite()) {
+            return false;
         }
 
-        if ($ret && !midcom::get()->auth->admin) {
-            return $this->is_readable_by(midcom::get()->auth->acl->get_user_id());
+        if (midcom::get()->auth->admin) {
+            return true;
         }
 
-        return $ret;
+        return $this->is_readable_by(midcom::get()->auth->acl->get_user_id());
+    }
+
+    /**
+     * Returns the data needed for the onsite visibility check, so that it can be cached along with the NAP data
+     */
+    protected function get_onsite_visibility(?midcom_helper_metadata $metadata) : ?array
+    {
+        if (!$metadata) {
+            return null;
+        }
+        return [
+            'hidden' => $metadata->get('hidden'),
+            'schedulestart' => $metadata->get('schedulestart'),
+            'scheduleend' => $metadata->get('scheduleend'),
+            'approved' => $metadata->is_approved(),
+        ];
+    }
+
+    /**
+     * Check Hiding, Scheduling and Approval
+     *
+     * @see midcom_helper_metadata::is_object_visible_onsite()
+     */
+    private function is_hidden_onsite() : bool
+    {
+        // visibility is null if the object has no metadata, i.e. it can't be hidden
+        if (!$visibility = $this->visibility) {
+            return false;
+        }
+        $now = time();
+        return
+        (   (   !midcom::get()->config->get('show_hidden_objects')
+             && (   $visibility['hidden']
+                 || ($visibility['schedulestart'] && $visibility['schedulestart'] > $now)
+                 || ($visibility['scheduleend'] && $visibility['scheduleend'] < $now)))
+         || (   !midcom::get()->config->get('show_unapproved_objects')
+             && !$visibility['approved'])
+        );
     }
 
     public function get_data() : array

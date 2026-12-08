@@ -57,8 +57,9 @@ abstract class midcom_helper_nav_itemlist
      */
     public static function factory(midcom_helper_nav $nap, array $parent_node) : midcom_helper_nav_itemlist
     {
-        $guid = $parent_node[MIDCOM_NAV_GUID];
-        $navorder = match ((int) midcom_db_parameter::get_by_objectguid($guid, 'midcom.helper.nav', 'navorder')) {
+        $navorder = $parent_node[MIDCOM_NAV_NAVORDER]
+            ?? (int) midcom_db_parameter::get_by_objectguid($parent_node[MIDCOM_NAV_GUID], 'midcom.helper.nav', 'navorder');
+        $navorder = match ($navorder) {
             MIDCOM_NAVORDER_ARTICLESFIRST => 'articlesfirst',
             MIDCOM_NAVORDER_SCORE => 'score',
             default => 'topicsfirst'

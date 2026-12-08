@@ -8,6 +8,7 @@
 
 /**
  * @property array $subnodes
+ * @property int $navorder
  * @package midcom.helper.nav
  */
 class midcom_helper_nav_node extends midcom_helper_nav_item
@@ -49,6 +50,8 @@ class midcom_helper_nav_node extends midcom_helper_nav_item
                 midcom::get()->auth->request_sudo('midcom.helper.nav');
                 $this->subnodes = $mc->get_values('id');
                 midcom::get()->auth->drop_sudo();
+                // Cache the sort order together with the subnodes, since it's needed when they get listed
+                $this->navorder = (int) midcom_db_parameter::get_by_objectguid($this->guid, 'midcom.helper.nav', 'navorder');
             }
             $this->get_cache()->put_node($this->topic_id, $this->get_data());
         }
@@ -161,6 +164,7 @@ class midcom_helper_nav_node extends midcom_helper_nav_item
         $data[MIDCOM_NAV_COMPONENT] = $topic->component;
         $data[MIDCOM_NAV_SORTABLE] = true;
         $data[MIDCOM_NAV_OBJECT] = $topic;
+        $data[MIDCOM_NAV_VISIBILITY] = $this->get_onsite_visibility($topic->metadata);
         $data[MIDCOM_NAV_NOENTRY] ??= (bool) $topic->metadata->get('navnoentry');
 
         return $data;
