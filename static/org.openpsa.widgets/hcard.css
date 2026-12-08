@@ -23,6 +23,12 @@ div.vcard i.fa {
     margin-bottom: 4px;
     border-radius: 2px;
 }
+div.vcard img.photo {
+    width: 32px;
+    height: 32px;
+    object-fit: scale-down;
+    object-position: left top;
+}
 div.vcard i.fa {
     opacity: .5;
     font-size: 28px;
@@ -83,8 +89,9 @@ span.vcard a img.photo {
 }
 
 span.vcard img.photo {
-    max-height: 1em;
-    max-width: 1em;
+    width: 1em;
+    height: 1em;
+    object-fit: scale-down;
     border-radius: 2px;
     display: inline-block;
     align-self: center;
