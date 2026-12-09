@@ -82,8 +82,11 @@ class midcom_debug
     public function log(string $message, int $loglevel = MIDCOM_LOG_DEBUG)
     {
         $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-        $this->logger->pushProcessor(function(array $record) use ($bt) {
-            return $this->get_caller($record, $bt);
+        // $record is an array in Monolog 2, in 3 it's a LogRecord
+        // which implements ArrayAccess
+        $this->logger->pushProcessor(function($record) use ($bt) {
+            $record['extra']['caller'] = $this->get_caller($bt);
+            return $record;
         });
         $this->logger->addRecord(self::convert_level($loglevel), trim($message));
         $this->logger->popProcessor();
@@ -95,27 +98,32 @@ class midcom_debug
      *
      * @internal
      */
-    public function get_caller(array $record, array $bt) : array
+    public function get_caller(array $bt) : string
     {
-        $caller = $bt[0];
-        foreach ($bt as $frame) {
-            if (!$this->is_debug_frame($frame)) {
-                break;
-            }
-            $caller = $frame;
-        }
-
-        $record['extra']['caller'] = ($caller['file'] ?? '') . ':' . ($caller['line'] ?? '');
-        return $record;
+        $caller = $this->strip_debug_frames($bt)[0];
+        return ($caller['file'] ?? '') . ':' . ($caller['line'] ?? '');
     }
 
-    private function is_debug_frame(array $frame) : bool
+    /**
+     * Removes the frames inside the debug system, except for the outermost one,
+     * which holds the location the debug system was called from
+     */
+    private function strip_debug_frames(array $bt) : array
     {
-        if (isset($frame['class'])) {
-            return $frame['class'] === midcom_debug::class
-                || ($frame['function'] === 'log' && is_a($frame['class'], midcom_error::class, true));
+        $i = 0;
+        while ($frame = $bt[$i + 1] ?? null) {
+            $is_debug = isset($frame['class'])
+                ? $frame['class'] === midcom_debug::class
+                    || (   $frame['function'] === 'log'
+                        && is_a($frame['class'], midcom_error::class, true))
+                : in_array($frame['function'], ['debug_add', 'debug_print_r', 'debug_print_function_stack']);
+
+            if (!$is_debug) {
+                break;
+            }
+            $i++;
         }
-        return in_array($frame['function'], ['debug_add', 'debug_print_r', 'debug_print_function_stack']);
+        return array_slice($bt, $i);
     }
 
     /**
@@ -123,14 +131,8 @@ class midcom_debug
      */
     public function print_r(string $message, $variable, int $loglevel = MIDCOM_LOG_DEBUG)
     {
-        $this->logger->pushProcessor(function(array $record) use ($variable) {
-            $cloner = new VarCloner();
-            $dumper = new CliDumper();
-            $record['message'] .= ' ' . $dumper->dump($cloner->cloneVar($variable), true);
-            return $record;
-        });
-        $this->log($message, $loglevel);
-        $this->logger->popProcessor();
+        $dump = (new CliDumper)->dump((new VarCloner)->cloneVar($variable), true);
+        $this->log($message . ' ' . $dump, $loglevel);
     }
 
     /**
@@ -138,29 +140,23 @@ class midcom_debug
      */
     public function print_function_stack(string $message, int $loglevel = MIDCOM_LOG_DEBUG)
     {
-        $this->logger->pushProcessor(function(array $record) {
-            // the last four levels are already inside the debugging system, so skip those
-            $stack = array_slice(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), 4);
-            $stacktrace = "";
-            foreach ($stack as $number => $frame) {
-                $stacktrace .= $number + 1;
-                if (isset($frame['file'])) {
-                    $stacktrace .= ": {$frame['file']}:{$frame['line']} ";
-                }
-                if (array_key_exists('class', $frame)) {
-                    $stacktrace .= "{$frame['class']}::{$frame['function']}";
-                } elseif (array_key_exists('function', $frame)) {
-                    $stacktrace .= $frame['function'];
-                } else {
-                    $stacktrace .= 'require, include or eval';
-                }
-                $stacktrace .= "\n";
+        $stack = $this->strip_debug_frames(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS));
+        $stacktrace = "";
+        foreach ($stack as $number => $frame) {
+            $stacktrace .= $number + 1;
+            if (isset($frame['file'])) {
+                $stacktrace .= ": {$frame['file']}:{$frame['line']} ";
             }
+            if (array_key_exists('class', $frame)) {
+                $stacktrace .= "{$frame['class']}::{$frame['function']}";
+            } elseif (array_key_exists('function', $frame)) {
+                $stacktrace .= $frame['function'];
+            } else {
+                $stacktrace .= 'require, include or eval';
+            }
+            $stacktrace .= "\n";
+        }
 
-            $record['message'] .= "\n{$stacktrace}";
-            return $record;
-        });
-        $this->log($message, $loglevel);
-        $this->logger->popProcessor();
+        $this->log($message . "\n" . $stacktrace, $loglevel);
     }
 }

@@ -22,6 +22,31 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class debugTest extends TestCase
 {
+    public function test_log()
+    {
+        $handler = new TestHandler();
+        $debug = new midcom_debug(new Logger('test', [$handler]));
+
+        $debug->log(' test message ', MIDCOM_LOG_WARN);
+        $debug->print_r('dump', ['key' => 'value']);
+        $debug->print_function_stack('stack', MIDCOM_LOG_ERROR);
+        $line_stack = __LINE__ - 1;
+
+        $records = $handler->getRecords();
+        $this->assertCount(3, $records);
+
+        $this->assertSame('test message', $records[0]['message']);
+        $this->assertSame(Logger::WARNING, $records[0]['level']);
+
+        $this->assertStringStartsWith('dump ', $records[1]['message']);
+        $this->assertStringContainsString('"key" => "value"', $records[1]['message']);
+        $this->assertSame(Logger::DEBUG, $records[1]['level']);
+
+        $this->assertStringStartsWith("stack\n1: " . __FILE__ . ':' . $line_stack . " midcom_debug::print_function_stack\n2: ", $records[2]['message']);
+        $this->assertStringContainsString(__CLASS__ . '::' . __FUNCTION__, $records[2]['message']);
+        $this->assertSame(Logger::ERROR, $records[2]['level']);
+    }
+
     public function test_log_caller()
     {
         $handler = new TestHandler();
@@ -56,15 +81,27 @@ class debugTest extends TestCase
         $this->assertSame(__FILE__ . ':' . $line, $handler->getRecords()[0]['extra']['caller']);
     }
 
+    public function test_print_function_stack_shortcut()
+    {
+        $handler = new TestHandler();
+        $logger = (new \ReflectionProperty(midcom_debug::class, 'logger'))->getValue(\midcom::get()->debug);
+        $logger->pushHandler($handler);
+        try {
+            debug_print_function_stack('stack');
+            $line = __LINE__ - 1;
+        } finally {
+            $logger->popHandler();
+        }
+
+        $message = $handler->getRecords()[0]['message'];
+        $this->assertStringStartsWith("stack\n1: " . __FILE__ . ':' . $line . " debug_print_function_stack\n2: ", $message);
+    }
+
     #[DataProvider('provider_get_caller')]
     public function test_get_caller(array $bt, string $expected)
     {
         $debug = new midcom_debug(new Logger('test'));
-        $caller = $debug->get_caller(['extra' => []], $bt);
-
-        $this->assertEquals(['extra' => [
-            'caller' => $expected
-        ]], $caller);
+        $this->assertSame($expected, $debug->get_caller($bt));
     }
 
     public static function provider_get_caller() : array
