@@ -18,7 +18,7 @@ midcom::get()->head->add_stylesheet($prefix . 'addon/hint/show-hint.css');
 ?>
 </div>
 
-<div id="output-wrapper">
+<div id="output-wrapper" style="display: none">
 <h3>
     <?php echo $data['l10n']->get('script output'); ?>
     <span class="output-actions">
