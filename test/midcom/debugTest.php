@@ -10,6 +10,8 @@ namespace test\midcom;
 
 use PHPUnit\Framework\TestCase;
 use Monolog\Logger;
+use Monolog\Handler\TestHandler;
+use midcom_error_notfound;
 use midcom_debug;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -20,6 +22,40 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class debugTest extends TestCase
 {
+    public function test_log_caller()
+    {
+        $handler = new TestHandler();
+        $debug = new midcom_debug(new Logger('test', [$handler]));
+
+        $debug->log('log');
+        $line_log = __LINE__ - 1;
+        $debug->print_r('print_r', 'var');
+        $line_print_r = __LINE__ - 1;
+        $debug->print_function_stack('stack');
+        $line_stack = __LINE__ - 1;
+
+        $records = $handler->getRecords();
+        $this->assertCount(3, $records);
+        $this->assertSame(__FILE__ . ':' . $line_log, $records[0]['extra']['caller']);
+        $this->assertSame(__FILE__ . ':' . $line_print_r, $records[1]['extra']['caller']);
+        $this->assertSame(__FILE__ . ':' . $line_stack, $records[2]['extra']['caller']);
+    }
+
+    public function test_error_log_caller()
+    {
+        $handler = new TestHandler();
+        $logger = (new \ReflectionProperty(midcom_debug::class, 'logger'))->getValue(\midcom::get()->debug);
+        $logger->pushHandler($handler);
+        try {
+            (new midcom_error_notfound('test'))->log();
+            $line = __LINE__ - 1;
+        } finally {
+            $logger->popHandler();
+        }
+
+        $this->assertSame(__FILE__ . ':' . $line, $handler->getRecords()[0]['extra']['caller']);
+    }
+
     #[DataProvider('provider_get_caller')]
     public function test_get_caller(array $bt, string $expected)
     {
@@ -37,6 +73,12 @@ class debugTest extends TestCase
             // midcom_error::log in handler
             1 => [
                 [[
+                    'file' => 'lib/midcom/error.php',
+                    'line' => 25,
+                    'function' => 'log',
+                    'class' => 'midcom_debug',
+                    'type' => '->'
+                ], [
                     'file' => 'lib/org/openpsa/expenses/handler/index.php',
                     'line' => 47,
                     'function' => 'log',
@@ -60,6 +102,12 @@ class debugTest extends TestCase
             // debug_add in style
             2 => [
                 [[
+                    'file' => 'lib/compat/ragnaroek.php',
+                    'line' => 37,
+                    'function' => 'log',
+                    'class' => 'midcom_debug',
+                    'type' => '->'
+                ], [
                     'file' => 'lib/midcom/helper/style.php(138) : eval()\'d code',
                     'line' => 3,
                     'function' => 'debug_add',
@@ -84,6 +132,12 @@ class debugTest extends TestCase
             // debug_print_r in handler
             3 => [
                 [[
+                    'file' => 'lib/midcom/debug.php',
+                    'line' => 120,
+                    'function' => 'log',
+                    'class' => 'midcom_debug',
+                    'type' => '->'
+                ], [
                     'file' => 'lib/compat/ragnaroek.php',
                     'line' => 45,
                     'function' => 'print_r',
@@ -107,6 +161,46 @@ class debugTest extends TestCase
                     'type' => '->',
                 ]],
                 'lib/org/openpsa/expenses/handler/index.php:47'
+            ],
+            // direct call to midcom_debug::log() in handler
+            4 => [
+                [[
+                    'file' => 'lib/org/openpsa/expenses/handler/index.php',
+                    'line' => 47,
+                    'function' => 'log',
+                    'class' => 'midcom_debug',
+                    'type' => '->'
+                ], [
+                    'file' => 'vendor/symfony/http-kernel/HttpKernel.php',
+                    'line' => 157,
+                    'function' => '_handler_index',
+                    'class' => 'org_openpsa_expenses_handler_index',
+                    'type' => '->'
+                ]],
+                'lib/org/openpsa/expenses/handler/index.php:47'
+            ],
+            // midcom_debug::log_php_error() in DBA class
+            5 => [
+                [[
+                    'file' => 'lib/midcom/debug.php',
+                    'line' => 75,
+                    'function' => 'log',
+                    'class' => 'midcom_debug',
+                    'type' => '->'
+                ], [
+                    'file' => 'lib/midcom/db/attachment.php',
+                    'line' => 74,
+                    'function' => 'log_php_error',
+                    'class' => 'midcom_debug',
+                    'type' => '->'
+                ], [
+                    'file' => 'lib/midcom/db/attachment.php',
+                    'line' => 98,
+                    'function' => 'open',
+                    'class' => 'midcom_db_attachment',
+                    'type' => '->'
+                ]],
+                'lib/midcom/db/attachment.php:74'
             ]
         ];
     }

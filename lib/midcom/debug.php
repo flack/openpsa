@@ -81,7 +81,7 @@ class midcom_debug
      */
     public function log(string $message, int $loglevel = MIDCOM_LOG_DEBUG)
     {
-        $bt = array_slice(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), 1);
+        $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         $this->logger->pushProcessor(function(array $record) use ($bt) {
             return $this->get_caller($record, $bt);
         });
@@ -90,20 +90,32 @@ class midcom_debug
     }
 
     /**
+     * Finds the location the logging system was called from, i.e. the call site
+     * of the outermost debug frame (midcom_debug method, debug_* shortcut, midcom_error::log)
+     *
      * @internal
      */
     public function get_caller(array $record, array $bt) : array
     {
-        $record['extra']['caller'] = '';
-        while ($bt) {
-            $caller = array_shift($bt);
-            if (!in_array($caller['class'] ?? '', [midcom_debug::class])) {
+        $caller = $bt[0];
+        foreach ($bt as $frame) {
+            if (!$this->is_debug_frame($frame)) {
                 break;
             }
+            $caller = $frame;
         }
 
-        $record['extra']['caller'] .= $caller['file'] . ':' . $caller['line'] . '';
+        $record['extra']['caller'] = ($caller['file'] ?? '') . ':' . ($caller['line'] ?? '');
         return $record;
+    }
+
+    private function is_debug_frame(array $frame) : bool
+    {
+        if (isset($frame['class'])) {
+            return $frame['class'] === midcom_debug::class
+                || ($frame['function'] === 'log' && is_a($frame['class'], midcom_error::class, true));
+        }
+        return in_array($frame['function'], ['debug_add', 'debug_print_r', 'debug_print_function_stack']);
     }
 
     /**
