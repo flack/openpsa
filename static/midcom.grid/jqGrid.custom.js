@@ -300,6 +300,9 @@ const midcom_grid_resize = {
                 try {
                     grid.jqGrid().setGridHeight(value);
                 } catch(e){}
+                // setGridHeight doesn't refit the columns when the vertical scrollbar
+                // appears or disappears, so make fill_width do it
+                grid.removeData('resized');
                 if (grid.data('vScroll')) {
                     grid.closest(".ui-jqgrid-bdiv").scrollTop(grid.data('vScroll'));
                     grid.removeData('vScroll');
@@ -366,12 +369,18 @@ const midcom_grid_resize = {
         return total;
     },
     maximize_height: function(part) {
-        var part_height = part.outerHeight(true),
-            grid_height = $("table.ui-jqgrid-btable", part).parent().parent().outerHeight(),
+        var grid = $("table.ui-jqgrid-btable", part),
+            part_height = part.outerHeight(true),
+            grid_height = grid.parent().parent().outerHeight(),
             new_height = $(midcom_grid_resize.containment).height() + grid_height - part_height;
 
+        if (new_height === grid_height) {
+            return;
+        }
         try {
-            $("table.ui-jqgrid-btable", part).jqGrid().setGridHeight(new_height);
+            grid.jqGrid().setGridHeight(new_height);
+            // see set_height
+            grid.removeData('resized');
         }
         catch(e){}
     }
