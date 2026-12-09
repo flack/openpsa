@@ -35,6 +35,7 @@ $.extend(true, $.jgrid.cmTemplate, {
      */
     date: {
         formatter: 'date',
+        classes: 'tabular-nums',
         sorttype: 'date',
         align: 'right',
         fixed: true,
@@ -62,6 +63,26 @@ $.extend(true, $.jgrid.cmTemplate, {
                 });
             }
         }
+    },
+    /*
+     * Date and time column (raw data as unix timestamp), shown in the locale's
+     * date format followed by its long time format (with seconds)
+     */
+    datetime: {
+        formatter: function(value, options, rowdata, action) {
+            const locale = $(this).jqGrid('getGridRes', 'formatter.date') || {},
+                newformat = (locale.newformat || 'Y-m-d') + ' ' + ((locale.masks && locale.masks.LongTime) || 'H:i:s');
+            options = $.extend(true, {}, options, {
+                date: locale,
+                colModel: {formatoptions: {srcformat: 'U', newformat: newformat}}
+            });
+            return $.fn.fmatter.date.call(this, value, options, rowdata, action);
+        },
+        sorttype: 'integer',
+        classes: 'tabular-nums',
+        align: 'center',
+        fixed: true,
+        width: 150
     }
 });
 

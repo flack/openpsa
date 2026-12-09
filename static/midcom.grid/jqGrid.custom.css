@@ -268,3 +268,7 @@ div.org_openpsa_invoices table button:not([disabled]):hover i
 {
     color: orange;
 }
+
+.ui-jqgrid .tabular-nums {
+    font-variant-numeric: tabular-nums;
+}

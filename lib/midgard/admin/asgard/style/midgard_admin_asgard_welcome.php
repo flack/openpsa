@@ -66,10 +66,13 @@ $revised_after_choices[$date] = $data['l10n']->get('1 month');
     $grid_id = $data['grid']->get_identifier();
     $data['grid']
         ->set_column('title', $data['l10n_midcom']->get('title'), 'width: 150', 'string')
-        ->set_column('revised', midcom::get()->i18n->get_string('revised', 'midcom.admin.folder'), 'fixed: true, width: 180, align: "center", formatter: "date", formatoptions: {srcformat: "U", newformat: "ISO8601Long"}')
-        ->set_column('revisor', midcom::get()->i18n->get_string('revisor', 'midcom.admin.folder'), 'width: 70')
-        ->set_column('approved', $data['l10n_midcom']->get('approved'), 'fixed: true, width: 180, align: "center", formatter: "date", formatoptions: {srcformat: "U", newformat: "ISO8601Long"}')
-        ->set_column('revision', midcom::get()->i18n->get_string('revision', 'midcom.admin.folder'), 'fixed: true, width: 95, template: "integer"')
+        ->set_column('revised', midcom::get()->i18n->get_string('revised', 'midcom.admin.folder'), 'template: "datetime"')
+        ->set_column('revisor', midcom::get()->i18n->get_string('revisor', 'midcom.admin.folder'), 'width: 70');
+    if (midcom::get()->config->get('metadata_approval')) {
+        $data['grid']->set_column('approved', $data['l10n_midcom']->get('approved'), 'template: "datetime"');
+    }
+    $data['grid']
+        ->set_column('revision', midcom::get()->i18n->get_string('revision', 'midcom.admin.folder'), 'fixed: true, width: 95, template: "integer", classes: "tabular-nums"')
 
         ->set_option('multiselect', true);
 

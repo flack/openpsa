@@ -98,6 +98,7 @@ class midgard_admin_asgard_handler_welcome extends midcom_baseclasses_components
     private function _prepare_tabledata(array $objects)
     {
         $rows = [];
+        $approval_enabled = midcom::get()->config->get('metadata_approval');
         foreach ($objects as $data) {
             $object = $data['object'];
             $reflector = midcom_helper_reflector::get($object);
@@ -109,7 +110,9 @@ class midgard_admin_asgard_handler_welcome extends midcom_baseclasses_components
                 'class' => $object::class,
             ];
 
-            $row['approved'] = $object->is_approved() ? $object->metadata->approved : '';
+            if ($approval_enabled) {
+                $row['approved'] = $object->is_approved() ? $object->metadata->approved : '';
+            }
             try {
                 $row['index_title'] = $reflector->get_object_label($object) ?: '[' . $this->_l10n->get('no title') . ']';
             } catch (Exception $e) {
