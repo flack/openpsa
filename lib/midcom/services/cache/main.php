@@ -55,6 +55,13 @@ class midcom_services_cache implements EventSubscriberInterface
      */
     private array $_modules = [];
 
+    private bool $attachment_cache_enabled;
+
+    public function __construct(bool $attachment_cache_enabled)
+    {
+        $this->attachment_cache_enabled = $attachment_cache_enabled;
+    }
+
     public static function getSubscribedEvents() : array
     {
         return [
@@ -85,7 +92,7 @@ class midcom_services_cache implements EventSubscriberInterface
         $object = $event->get_object();
         $this->invalidate($object);
 
-        if (midcom::get()->config->get('attachment_cache_enabled')) {
+        if ($this->attachment_cache_enabled) {
             foreach ($object->list_attachments() as $att) {
                 $this->invalidate($att->guid);
                 // This basically ensures that attachment cache links are

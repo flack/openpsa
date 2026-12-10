@@ -26,9 +26,9 @@ class dbloader extends loader
 
     private midcom_services_cache_module_content $content_cache;
 
-    public function __construct(string $theme_root, midcom_services_cache_module_content $content_cache)
+    public function __construct(string $theme_root, string $theme, midcom_services_cache_module_content $content_cache)
     {
-        parent::__construct($theme_root);
+        parent::__construct($theme_root, $theme);
         $this->content_cache = $content_cache;
     }
 

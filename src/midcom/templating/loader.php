@@ -50,9 +50,12 @@ class loader
 
     private string $theme_root;
 
-    public function __construct(string $theme_root)
+    private string $theme;
+
+    public function __construct(string $theme_root, string $theme)
     {
         $this->theme_root = $theme_root;
+        $this->theme = $theme;
     }
 
     public function set_directories(?midcom_db_topic $topic, array $prepend, array $append)
@@ -82,7 +85,7 @@ class loader
      */
     public function get_element(string $name, bool $scope_from_path) : ?string
     {
-        if (midcom::get()->config->get('theme')) {
+        if ($this->theme) {
             $src = "theme:{$name}";
             if (array_key_exists($src, $this->cache)) {
                 return $this->cache[$src];
@@ -110,8 +113,7 @@ class loader
      */
     private function get_element_from_theme(string $element_name) : ?string
     {
-        $theme = midcom::get()->config->get('theme');
-        $path_array = explode('/', $theme);
+        $path_array = explode('/', $this->theme);
 
         //get the page if there is one
         $page = midcom_connection::get_url('page_style');
@@ -173,7 +175,7 @@ class loader
     public function initialize(midcom_core_context $context, ?string $style)
     {
         if ($style && str_starts_with($style, 'theme:')) {
-            $theme_dir = $this->theme_root . midcom::get()->config->get('theme') . '/style';
+            $theme_dir = $this->theme_root . $this->theme . '/style';
             $parts = explode('/', str_replace('theme:/', '', $style));
 
             foreach ($parts as &$part) {

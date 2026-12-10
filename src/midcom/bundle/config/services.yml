@@ -75,6 +75,7 @@ services:
 
     cache:
         class: midcom_services_cache
+        arguments: ['%midcom.attachment_cache_enabled%']
         public: true
         tags:
             - {name: 'kernel.event_subscriber'}
@@ -174,7 +175,7 @@ services:
             
     style.loader:
         class: midcom\templating\loader
-        arguments: ['%kernel.project_dir%/var/themes/']
+        arguments: ['%kernel.project_dir%/var/themes/', '%midcom.theme%']
 
     style:
         class: midcom_helper_style
