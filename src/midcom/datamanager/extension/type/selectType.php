@@ -13,7 +13,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use midcom\datamanager\extension\helper;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\FormInterface;
-use midcom\datamanager\extension\choicelist\loader;
+use Symfony\Component\Form\ChoiceList\Loader\CallbackChoiceLoader;
 use Symfony\Component\Form\AbstractType;
 
 /**
@@ -30,7 +30,21 @@ class selectType extends AbstractType
             if (!empty($options['choices'])) {
                 return null;
             }
-            return new loader($options['type_config']);
+            $config = $options['type_config'];
+            return new CallbackChoiceLoader(function () use ($config) {
+                $list = $config['options'];
+                if (empty($list) && isset($config['option_callback'])) {
+                    $classname = $config['option_callback'];
+                    $list = (new $classname($config['option_callback_arg']))->list_all();
+                }
+
+                $choices = [];
+                foreach ($list as $key => $label) {
+                    // symfony expects only strings
+                    $choices[(string) $label] = (string) $key;
+                }
+                return $choices;
+            });
         };
 
         $map_multiple = function (Options $options) {
