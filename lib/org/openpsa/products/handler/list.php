@@ -112,15 +112,15 @@ implements client
             ]));
         }
 
-        $this->_add_schema_buttons('schemadb_group', 'cubes', '', $allow_create_group);
-        $this->_add_schema_buttons('schemadb_product', 'cube', 'product/', $allow_create_product);
+        $this->_add_schema_buttons('schemadb_group', 'cubes', 'create_group', $allow_create_group);
+        $this->_add_schema_buttons('schemadb_product', 'cube', 'create_group_product', $allow_create_product);
 
         if (!empty($this->group)) {
             $this->bind_view_to_object($this->group, $this->datamanager->get_schema()->get_name());
         }
     }
 
-    private function _add_schema_buttons(string $schemadb_name, string $default_icon, string $prefix, bool $allowed)
+    private function _add_schema_buttons(string $schemadb_name, string $default_icon, string $route, bool $allowed)
     {
         $workflow = $this->get_workflow('datamanager');
         foreach ($this->_request_data[$schemadb_name]->all() as $name => $schema) {
@@ -135,8 +135,8 @@ implements client
             if (isset($schema->get('customdata')['icon'])) {
                 $config[MIDCOM_TOOLBAR_ICON] = $schema->get('customdata')['icon'];
             }
-            $create_url = 'create/' . ($this->group->id ?? '0') . '/' . $name . '/';
-            $this->_view_toolbar->add_item($workflow->get_button($prefix . $create_url, $config));
+            $create_url = $this->router->generate($route, ['group' => $this->group->id ?? 0, 'schema' => $name]);
+            $this->_view_toolbar->add_item($workflow->get_button($create_url, $config));
         }
     }
 

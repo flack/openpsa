@@ -88,7 +88,7 @@ const org_openpsa_layout = {
                 field.category_complete({
                     source: function (request, response) {
                         $.ajax({
-                            url: provider.url + '/autocomplete/',
+                            url: provider.url + 'autocomplete/',
                             dataType: 'json',
                             data: {query: request.term},
                             success: response,

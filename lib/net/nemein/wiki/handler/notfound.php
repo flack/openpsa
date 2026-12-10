@@ -37,12 +37,12 @@ class net_nemein_wiki_handler_notfound extends midcom_baseclasses_components_han
         $workflow = $this->get_workflow('datamanager');
         $buttons = [];
         if ($this->_topic->can_do('midgard:create')) {
-            $buttons[] = $workflow->get_button('create/?wikiword=' . rawurlencode($wikiword), [
+            $buttons[] = $workflow->get_button($this->router->generate('create_by_word', ['wikiword' => $wikiword]), [
                 MIDCOM_TOOLBAR_LABEL => sprintf($this->_l10n->get('create page %s'), $wikiword),
                 MIDCOM_TOOLBAR_GLYPHICON => 'file-o',
                 MIDCOM_TOOLBAR_ENABLED => $this->_topic->can_do('midgard:create'),
             ]);
-            $buttons[] = $workflow->get_button('create/redirect/?wikiword=' . rawurlencode($wikiword), [
+            $buttons[] = $workflow->get_button($this->router->generate('create_by_word_schema', ['schema' => 'redirect', 'wikiword' => $wikiword]), [
                 MIDCOM_TOOLBAR_LABEL => sprintf($this->_l10n->get('create redirection page %s'), $wikiword),
                 MIDCOM_TOOLBAR_GLYPHICON => 'file-o',
                 MIDCOM_TOOLBAR_ENABLED => $this->_topic->can_do('midgard:create'),

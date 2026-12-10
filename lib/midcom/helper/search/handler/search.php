@@ -149,7 +149,7 @@ class midcom_helper_search_handler_search extends midcom_baseclasses_components_
 
         $url = '';
         if ($this->_request_data['type'] == 'basic') {
-            $url = 'advanced/';
+            $url = $this->router->generate('advanced');
         }
 
         $this->_view_toolbar->add_item([

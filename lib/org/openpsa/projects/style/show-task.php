@@ -43,7 +43,7 @@ $expenses_url = $siteconfig->get_node_relative_url('org.openpsa.expenses');
 
     <?php
         if ($data['calendar_node']) {
-            midcom::get()->dynamic_load($data['calendar_node'][MIDCOM_NAV_RELATIVEURL] . '/bookings/' . $task->guid . '/');
+            midcom::get()->dynamic_load($data['calendar_node'][MIDCOM_NAV_RELATIVEURL] . 'bookings/' . $task->guid . '/');
         }
         $tabs = [[
             'url' => $expenses_url . "hours/task/" . $task->guid . "/",

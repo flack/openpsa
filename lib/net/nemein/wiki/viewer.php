@@ -34,7 +34,7 @@ class net_nemein_wiki_viewer extends midcom_baseclasses_components_viewer
                 $action = 'subscribe';
             }
             $this->_node_toolbar->add_item([
-                MIDCOM_TOOLBAR_URL => "subscribe/index/",
+                MIDCOM_TOOLBAR_URL => $this->router->generate('subscribe', ['wikipage' => 'index']),
                 MIDCOM_TOOLBAR_LABEL => $this->_l10n->get($action),
                 MIDCOM_TOOLBAR_GLYPHICON => 'envelope-o',
                 MIDCOM_TOOLBAR_POST => true,
@@ -46,7 +46,7 @@ class net_nemein_wiki_viewer extends midcom_baseclasses_components_viewer
         }
 
         $this->_node_toolbar->add_item([
-            MIDCOM_TOOLBAR_URL => "orphans/",
+            MIDCOM_TOOLBAR_URL => $this->router->generate('orphans'),
             MIDCOM_TOOLBAR_LABEL => $this->_l10n->get('orphaned pages'),
             MIDCOM_TOOLBAR_GLYPHICON => 'chain-broken',
         ]);

@@ -73,7 +73,7 @@ class net_nemein_redirector_handler_tinyurl extends midcom_baseclasses_component
         $data['controller'] = $this->load_controller();
 
         if ($data['controller']->handle($request) == 'save') {
-            return new midcom_response_relocate("edit/{$this->_tinyurl->name}");
+            return new midcom_response_relocate($this->router->generate('edit', ['tinyurl' => $this->_tinyurl->name]));
         }
 
         // Set the request data

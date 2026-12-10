@@ -43,7 +43,7 @@ $node = $nap->get_node($nap->get_current_node());
 
         $siteconfig = org_openpsa_core_siteconfig::get_instance();
         if ($contacts_url = $siteconfig->get_node_full_url('org.openpsa.contacts')) {
-            $customer_html = '<a href="' . $contacts_url . '/group/' . $customer->guid . '/">' . $customer_html . "</a>\n";
+            $customer_html = '<a href="' . $contacts_url . 'group/' . $customer->guid . '/">' . $customer_html . "</a>\n";
         }
         echo $customer_html;
     } catch (midcom_error) {

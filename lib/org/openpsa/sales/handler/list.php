@@ -57,10 +57,10 @@ class org_openpsa_sales_handler_list extends midcom_baseclasses_components_handl
 
     private function add_toolbar_buttons()
     {
-        $create_url = 'salesproject/new/';
+        $create_url = $this->router->generate('salesproject_new');
 
         if (!empty($this->_request_data['customer'])) {
-            $create_url .= $this->_request_data['customer']->guid . '/';
+            $create_url = $this->router->generate('salesproject_new_customer', ['guid' => $this->_request_data['customer']->guid]);
 
             // Locate Contacts node for linking
             $siteconfig = org_openpsa_core_siteconfig::get_instance();
