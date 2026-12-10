@@ -15,7 +15,7 @@ use midcom\bundle\dependencyInjection\loggerPass;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\HttpKernel\Controller\ControllerResolver;
 use Monolog\Handler\StreamHandler;
-use Monolog\Logger;
+use Monolog\Level;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -94,7 +94,7 @@ class loggerPassTest extends TestCase
             ->method('addArgument')
             ->with($this->logicalOr(
                 $this->equalTo('testdir/midcom.log'),
-                $this->equalTo(Logger::DEBUG)));
+                $this->equalTo(Level::Debug->value)));
 
         return $filehandler;
     }

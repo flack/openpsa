@@ -8,7 +8,9 @@
 
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\CliDumper;
+use Monolog\Level;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 
@@ -59,11 +61,11 @@ class midcom_debug
     public static function convert_level(int $level) : int
     {
         $level_map = [
-            MIDCOM_LOG_DEBUG => Logger::DEBUG,
-            MIDCOM_LOG_INFO  => Logger::INFO,
-            MIDCOM_LOG_WARN  => Logger::WARNING,
-            MIDCOM_LOG_ERROR => Logger::ERROR,
-            MIDCOM_LOG_CRIT  => Logger::CRITICAL
+            MIDCOM_LOG_DEBUG => Level::Debug->value,
+            MIDCOM_LOG_INFO  => Level::Info->value,
+            MIDCOM_LOG_WARN  => Level::Warning->value,
+            MIDCOM_LOG_ERROR => Level::Error->value,
+            MIDCOM_LOG_CRIT  => Level::Critical->value
         ];
         return $level_map[$level] ?? $level;
     }
@@ -78,18 +80,33 @@ class midcom_debug
 
     /**
      * Log a message
+     *
+     * All work beyond the plain message is done in processors, which Monolog only runs
+     * for records that are actually logged
      */
     public function log(string $message, int $loglevel = MIDCOM_LOG_DEBUG)
     {
-        $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-        // $record is an array in Monolog 2, in 3 it's a LogRecord
-        // which implements ArrayAccess
-        $this->logger->pushProcessor(function($record) use ($bt) {
-            $record['extra']['caller'] = $this->get_caller($bt);
+        $this->logger->pushProcessor(function(LogRecord $record) {
+            $record->extra['caller'] = $this->get_caller($this->get_backtrace());
             return $record;
         });
         $this->logger->addRecord(self::convert_level($loglevel), trim($message));
         $this->logger->popProcessor();
+    }
+
+    /**
+     * Returns the backtrace starting at the frame that called Logger::addRecord(),
+     * i.e. without the frames inside Monolog. Only usable from inside a processor
+     */
+    private function get_backtrace() : array
+    {
+        $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+        while ($frame = array_shift($bt)) {
+            if (($frame['class'] ?? null) === Logger::class && $frame['function'] === 'addRecord') {
+                break;
+            }
+        }
+        return $bt;
     }
 
     /**
@@ -131,8 +148,12 @@ class midcom_debug
      */
     public function print_r(string $message, $variable, int $loglevel = MIDCOM_LOG_DEBUG)
     {
-        $dump = (new CliDumper)->dump((new VarCloner)->cloneVar($variable), true);
-        $this->log($message . ' ' . $dump, $loglevel);
+        $this->logger->pushProcessor(function(LogRecord $record) use ($variable) {
+            $dump = (new CliDumper)->dump((new VarCloner)->cloneVar($variable), true);
+            return $record->with(message: $record->message . ' ' . $dump);
+        });
+        $this->log($message, $loglevel);
+        $this->logger->popProcessor();
     }
 
     /**
@@ -140,23 +161,25 @@ class midcom_debug
      */
     public function print_function_stack(string $message, int $loglevel = MIDCOM_LOG_DEBUG)
     {
-        $stack = $this->strip_debug_frames(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS));
-        $stacktrace = "";
-        foreach ($stack as $number => $frame) {
-            $stacktrace .= $number + 1;
-            if (isset($frame['file'])) {
-                $stacktrace .= ": {$frame['file']}:{$frame['line']} ";
+        $this->logger->pushProcessor(function(LogRecord $record) {
+            $stacktrace = "";
+            foreach ($this->strip_debug_frames($this->get_backtrace()) as $number => $frame) {
+                $stacktrace .= $number + 1;
+                if (isset($frame['file'])) {
+                    $stacktrace .= ": {$frame['file']}:{$frame['line']} ";
+                }
+                if (array_key_exists('class', $frame)) {
+                    $stacktrace .= "{$frame['class']}::{$frame['function']}";
+                } elseif (array_key_exists('function', $frame)) {
+                    $stacktrace .= $frame['function'];
+                } else {
+                    $stacktrace .= 'require, include or eval';
+                }
+                $stacktrace .= "\n";
             }
-            if (array_key_exists('class', $frame)) {
-                $stacktrace .= "{$frame['class']}::{$frame['function']}";
-            } elseif (array_key_exists('function', $frame)) {
-                $stacktrace .= $frame['function'];
-            } else {
-                $stacktrace .= 'require, include or eval';
-            }
-            $stacktrace .= "\n";
-        }
-
-        $this->log($message . "\n" . $stacktrace, $loglevel);
+            return $record->with(message: $record->message . "\n" . $stacktrace);
+        });
+        $this->log($message, $loglevel);
+        $this->logger->popProcessor();
     }
 }

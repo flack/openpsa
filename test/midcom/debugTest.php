@@ -9,6 +9,7 @@
 namespace test\midcom;
 
 use PHPUnit\Framework\TestCase;
+use Monolog\Level;
 use Monolog\Logger;
 use Monolog\Handler\TestHandler;
 use midcom_error_notfound;
@@ -35,16 +36,16 @@ class debugTest extends TestCase
         $records = $handler->getRecords();
         $this->assertCount(3, $records);
 
-        $this->assertSame('test message', $records[0]['message']);
-        $this->assertSame(Logger::WARNING, $records[0]['level']);
+        $this->assertSame('test message', $records[0]->message);
+        $this->assertSame(Level::Warning, $records[0]->level);
 
-        $this->assertStringStartsWith('dump ', $records[1]['message']);
-        $this->assertStringContainsString('"key" => "value"', $records[1]['message']);
-        $this->assertSame(Logger::DEBUG, $records[1]['level']);
+        $this->assertStringStartsWith('dump ', $records[1]->message);
+        $this->assertStringContainsString('"key" => "value"', $records[1]->message);
+        $this->assertSame(Level::Debug, $records[1]->level);
 
-        $this->assertStringStartsWith("stack\n1: " . __FILE__ . ':' . $line_stack . " midcom_debug::print_function_stack\n2: ", $records[2]['message']);
-        $this->assertStringContainsString(__CLASS__ . '::' . __FUNCTION__, $records[2]['message']);
-        $this->assertSame(Logger::ERROR, $records[2]['level']);
+        $this->assertStringStartsWith("stack\n1: " . __FILE__ . ':' . $line_stack . " midcom_debug::print_function_stack\n2: ", $records[2]->message);
+        $this->assertStringContainsString(__CLASS__ . '::' . __FUNCTION__, $records[2]->message);
+        $this->assertSame(Level::Error, $records[2]->level);
     }
 
     public function test_log_caller()
@@ -61,9 +62,9 @@ class debugTest extends TestCase
 
         $records = $handler->getRecords();
         $this->assertCount(3, $records);
-        $this->assertSame(__FILE__ . ':' . $line_log, $records[0]['extra']['caller']);
-        $this->assertSame(__FILE__ . ':' . $line_print_r, $records[1]['extra']['caller']);
-        $this->assertSame(__FILE__ . ':' . $line_stack, $records[2]['extra']['caller']);
+        $this->assertSame(__FILE__ . ':' . $line_log, $records[0]->extra['caller']);
+        $this->assertSame(__FILE__ . ':' . $line_print_r, $records[1]->extra['caller']);
+        $this->assertSame(__FILE__ . ':' . $line_stack, $records[2]->extra['caller']);
     }
 
     public function test_error_log_caller()
@@ -78,7 +79,37 @@ class debugTest extends TestCase
             $logger->popHandler();
         }
 
-        $this->assertSame(__FILE__ . ':' . $line, $handler->getRecords()[0]['extra']['caller']);
+        $this->assertSame(__FILE__ . ':' . $line, $handler->getRecords()[0]->extra['caller']);
+    }
+
+    public function test_log_below_threshold()
+    {
+        $handler = new TestHandler(Level::Warning);
+        $debug = new midcom_debug(new Logger('test', [$handler]));
+
+        $variable = new class {
+            public int $dumped = 0;
+
+            public function __debugInfo() : array
+            {
+                $this->dumped++;
+                return [];
+            }
+        };
+
+        $debug->log('log', MIDCOM_LOG_INFO);
+        $debug->print_r('print_r', $variable);
+        $debug->print_function_stack('stack');
+        $debug->log('warning', MIDCOM_LOG_WARN);
+
+        $records = $handler->getRecords();
+        $this->assertCount(1, $records);
+        $this->assertSame('warning', $records[0]->message);
+        $this->assertSame(0, $variable->dumped);
+
+        // make sure the check above would catch the dump
+        $debug->print_r('print_r', $variable, MIDCOM_LOG_WARN);
+        $this->assertSame(1, $variable->dumped);
     }
 
     public function test_print_function_stack_shortcut()
@@ -93,7 +124,7 @@ class debugTest extends TestCase
             $logger->popHandler();
         }
 
-        $message = $handler->getRecords()[0]['message'];
+        $message = $handler->getRecords()[0]->message;
         $this->assertStringStartsWith("stack\n1: " . __FILE__ . ':' . $line . " debug_print_function_stack\n2: ", $message);
     }
 

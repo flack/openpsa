@@ -24,7 +24,7 @@
         "checkdomain/holiday": "^3.0.0",
         "gregwar/captcha": "^1.0",
         "guzzlehttp/guzzle": "^8.0",
-        "monolog/monolog": "^2.0 || ^3.0",
+        "monolog/monolog": "^3.0",
         "openpsa/installer": "^1.6.1",
         "openpsa/midgard-portable": "dev-master",
         "openpsa/ranger": ">=0.3.0",
