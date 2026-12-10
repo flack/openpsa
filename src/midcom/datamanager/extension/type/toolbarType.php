@@ -48,8 +48,10 @@ class toolbarType extends AbstractType
                 } elseif ($operation == controller::CANCEL) {
                     $attributes['attr']['accesskey'] = 'd';
                     $attributes['attr']['formnovalidate'] = true;
+                    $attributes['validation_groups'] = false;
                 } elseif ($operation == controller::PREVIOUS) {
                     $attributes['attr']['formnovalidate'] = true;
+                    $attributes['validation_groups'] = false;
                 }
 
                 $builder->add($operation . $key, SubmitType::class, $attributes);

@@ -8,6 +8,7 @@
 namespace midcom\datamanager\test;
 
 use openpsa_testcase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use midcom\datamanager\controller;
 use midcom\datamanager\schemadb;
 use midcom\datamanager\schema;
@@ -33,6 +34,43 @@ class controllerTest extends openpsa_testcase
 
         $result = $controller->handle($request);
         $this->assertSame(controller::CANCEL, $result);
+    }
+
+    public static function provider_skip_validation() : array
+    {
+        return [
+            [controller::CANCEL],
+            [controller::PREVIOUS],
+        ];
+    }
+
+    #[DataProvider('provider_skip_validation')]
+    public function test_process_skip_validation(string $operation)
+    {
+        $schemadb = new schemadb;
+        $schemadb->add('default', new schema([
+            'operations' => [$operation => ''],
+            'fields' => [
+                'dummy' => [
+                    'widget' => 'text',
+                    'type' => 'text',
+                    'required' => true
+                ]
+            ]
+        ]));
+        $dm = new datamanager($schemadb);
+        $controller = $dm->get_controller('test');
+
+        $request = Request::create('/', 'POST', [
+            'test' => [
+                'dummy' => '',
+                'form_toolbar' => [$operation . '0' => '']
+            ]
+        ]);
+
+        $result = $controller->handle($request);
+        $this->assertSame($operation, $result);
+        $this->assertSame([], $controller->get_errors());
     }
 
     public function test_process_save()
