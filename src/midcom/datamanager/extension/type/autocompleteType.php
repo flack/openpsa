@@ -12,7 +12,6 @@ use Symfony\Component\Form\AbstractType;
 use midcom\datamanager\extension\transformer\autocompleteTransformer;
 use midcom\datamanager\extension\transformer\jsonTransformer;
 use midcom\datamanager\extension\transformer\multipleTransformer;
-use midcom\datamanager\extension\helper;
 use midcom\datamanager\helper\autocomplete as autocomplete_helper;
 use midcom_error;
 use midcom_connection;
@@ -33,8 +32,8 @@ class autocompleteType extends AbstractType
     public function configureOptions(OptionsResolver $resolver) : void
     {
         $resolver->setDefault('error_bubbling', false);
-        $resolver->setNormalizer('widget_config', function (Options $options, $value) {
-            $widget_defaults = [
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $defaults = [
                 'creation_mode_enabled' => false,
                 'class' => null,
                 'component' => null, // unused, for backward-compat only
@@ -50,40 +49,58 @@ class autocompleteType extends AbstractType
                 'searchfields' => [],
                 'min_chars' => 2,
                 'handler_url' => midcom_connection::get_url('self') . 'midcom-exec-midcom.datamanager/autocomplete.php',
-                'sortable' => false,
-                'clever_class' => null
+                'sortable' => false
             ];
 
-            if (!empty($value['clever_class'])) {
-                /** @var \midcom_helper_configuration $config */
-                $config = \midcom_baseclasses_components_configuration::get('midcom.datamanager', 'config');
-                $config = $config->get_array('clever_classes');
-                if (!array_key_exists($value['clever_class'], $config)) {
-                    throw new midcom_error('Invalid clever class specified');
-                }
-                $value = array_merge($config[$value['clever_class']], $value);
-            }
+            $resolver
+                ->setIgnoreUndefined()
+                ->setDefault('clever_class', null)
+                // Validate even when no default depends on the preset
+                ->setNormalizer('clever_class', function (Options $options, $value) {
+                    $this->get_clever_class($value);
+                    return $value;
+                });
 
-            return helper::normalize($widget_defaults, $value);
-        });
-        $resolver->setNormalizer('type_config', function (Options $options, $value) {
-            $type_defaults = [
-                'options' => [],
-                'method' => 'GET',
-                'constraints' => [],
-                'allow_other' => false,
-                'allow_multiple' => ($options['dm2_type'] == 'mnrelation'),
-                'require_corresponding_option' => true,
-                'multiple_storagemode' => 'serialized',
-                'multiple_separator' => '|'
-            ];
-
-            $resolved = helper::normalize($type_defaults, $value);
-            if (empty($resolved['constraints']) && !empty($options['widget_config']['constraints'])) {
-                $resolved['constraints'] = $options['widget_config']['constraints'];
+            // Explicitly set values take precedence over the clever class preset, which takes precedence over the defaults
+            foreach ($defaults as $key => $default) {
+                $resolver->setDefault($key, function (Options $options) use ($key, $default) {
+                    $preset = $this->get_clever_class($options['clever_class']);
+                    return array_key_exists($key, $preset) ? $preset[$key] : $default;
+                });
             }
-            return $resolved;
         });
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver, Options $parent) {
+            $resolver
+                ->setIgnoreUndefined()
+                ->setDefaults([
+                    'options' => [],
+                    'method' => 'GET',
+                    'constraints' => [],
+                    'allow_other' => false,
+                    'allow_multiple' => ($parent['dm2_type'] == 'mnrelation'),
+                    'require_corresponding_option' => true,
+                    'multiple_storagemode' => 'serialized',
+                    'multiple_separator' => '|'
+                ])
+                ->setNormalizer('constraints', function (Options $options, $value) use ($parent) {
+                    return $value ?: $parent['widget_config']['constraints'];
+                });
+        });
+    }
+
+    /**
+     * Returns the preset widget config for the given clever class (or an empty array if none is set)
+     */
+    private function get_clever_class(?string $name) : array
+    {
+        if (empty($name)) {
+            return [];
+        }
+        $presets = \midcom_baseclasses_components_configuration::get('midcom.datamanager', 'config')->get_array('clever_classes');
+        if (!array_key_exists($name, $presets)) {
+            throw new midcom_error('Invalid clever class specified');
+        }
+        return $presets[$name];
     }
 
     /**

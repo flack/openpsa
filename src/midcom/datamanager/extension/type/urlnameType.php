@@ -7,7 +7,6 @@ namespace midcom\datamanager\extension\type;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\OptionsResolver\Options;
-use midcom\datamanager\extension\helper;
 use midcom\datamanager\validation\urlname as validator;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -26,15 +25,14 @@ class urlnameType extends AbstractType
             return (array) $value + ['privilege' => 'midcom:urlname'];
         });
 
-        helper::add_normalizers($resolver, [
-            'type_config' => [
+        // purify & co. come from textExtension
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'allow_catenate' => false,
                 'allow_unclean' => false,
-                'title_field' => 'title',
-                'purify' => false,
-                'purify_config' => []
-            ]
-        ]);
+                'title_field' => 'title'
+            ]);
+        });
 
         $resolver->setNormalizer('constraints', function (Options $options, $value) {
             $validator_options = [

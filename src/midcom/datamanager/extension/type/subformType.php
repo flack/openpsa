@@ -7,7 +7,6 @@ namespace midcom\datamanager\extension\type;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\OptionsResolver\Options;
-use midcom\datamanager\extension\helper;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -32,12 +31,12 @@ class subformType extends AbstractType
             'delete_empty' => true,
             'error_bubbling' => false,
         ]);
-        helper::add_normalizers($resolver, [
-            'type_config' => [
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'sortable' => false,
                 'max_count' => 0
-            ]
-        ]);
+            ]);
+        });
         $resolver->setNormalizer('constraints', function (Options $options, $value) {
             $min = $max = null;
             if ($options['type_config']['max_count'] > 0) {

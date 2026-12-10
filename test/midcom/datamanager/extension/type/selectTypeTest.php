@@ -27,6 +27,18 @@ class selectTypeTest extends openpsa_testcase
         return array_map(fn (ChoiceView $choice) => [$choice->value => $choice->label], $form->createView()->vars['choices']);
     }
 
+    public function test_allow_multiple()
+    {
+        $factory = midcom::get()->getContainer()->get('form.factory');
+        $config = $factory->create(selectType::class)->getConfig();
+        $this->assertFalse($config->getOption('type_config')['allow_multiple']);
+        $this->assertFalse($config->getOption('multiple'));
+
+        $config = $factory->create(selectType::class, null, ['dm2_type' => 'mnrelation'])->getConfig();
+        $this->assertTrue($config->getOption('type_config')['allow_multiple']);
+        $this->assertTrue($config->getOption('multiple'));
+    }
+
     public function test_options()
     {
         $form = $this->create_form([

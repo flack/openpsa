@@ -10,7 +10,6 @@ use midcom_core_user;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\FormInterface;
 use midcom\datamanager\storage\container\dbacontainer;
-use midcom\datamanager\extension\helper;
 use Symfony\Component\Form\AbstractType;
 
 /**
@@ -42,14 +41,14 @@ class privilegeType extends AbstractType
             'expanded' => true,
         ]);
 
-        helper::add_normalizers($resolver, [
-            'type_config' => [
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'classname' => '',
                 'assignee' => null,
                 'privilege_name' => null,
                 'privilege' => null
-            ]
-        ]);
+            ]);
+        });
     }
 
     /**

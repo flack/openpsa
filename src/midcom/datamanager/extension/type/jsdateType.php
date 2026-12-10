@@ -9,7 +9,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\Form\AbstractType;
-use midcom\datamanager\extension\helper;
 use midcom\datamanager\extension\transformer\jsdateTransformer;
 use DateTime;
 use Symfony\Component\Form\FormInterface;
@@ -39,25 +38,25 @@ class jsdateType extends AbstractType
         $resolver->setDefaults([
             'error_bubbling' => false
         ]);
-        helper::add_normalizers($resolver, [
-            'type_config' => [
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'storage_type' => self::ISO,
                 'min_date' => null,
                 'max_date' => null,
                 'later_than' => null,
                 'later_than_or_equal' => false
-            ]
-        ]);
-        $resolver->setNormalizer('widget_config', function (Options $options, $value) {
-            $widget_defaults = [
+            ]);
+        });
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver, Options $parent) {
+            $unixtime = $parent['type_config']['storage_type'] == self::UNIXTIME;
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'showOn' => 'both',
                 'format' => '%Y-%m-%d %H:%M',
                 'hide_seconds' => true,
                 'show_time' => true,
-                'maxyear' => ($options['type_config']['storage_type'] == self::UNIXTIME) ? 2030 : 9999,
-                'minyear' => ($options['type_config']['storage_type'] == self::UNIXTIME) ? 1970 : 0,
-            ];
-            return helper::normalize($widget_defaults, $value);
+                'maxyear' => $unixtime ? 2030 : 9999,
+                'minyear' => $unixtime ? 1970 : 0,
+            ]);
         });
         $resolver->setNormalizer('constraints', function (Options $options, $value) {
             if ($options['type_config']['later_than']) {

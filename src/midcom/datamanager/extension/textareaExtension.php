@@ -31,21 +31,20 @@ class textareaExtension extends AbstractTypeExtension
         };
         $resolver->setDefault('attr', $map_attr);
 
-        helper::add_normalizers($resolver, [
-            'widget_config' => [
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'height' => 6,
                 'width' => 50
-            ],
-            'type_config' => [
+            ]);
+        });
+        // The remaining keys come from textExtension
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'output_mode' => 'html',
                 'specialchars_quotes' => ENT_QUOTES,
-                'specialchars_charset' => 'UTF-8',
-                'forbidden_patterns' => [],
-                'maxlength' => 0,
-                'purify' => false,
-                'purify_config' => []
-            ]
-        ]);
+                'specialchars_charset' => 'UTF-8'
+            ]);
+        });
     }
 
     public function finishView(FormView $view, FormInterface $form, array $options) : void

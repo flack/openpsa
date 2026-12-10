@@ -9,7 +9,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\Form\AbstractType;
-use midcom\datamanager\extension\helper;
 use midcom\datamanager\extension\transformer\imageTransformer;
 use midcom\datamanager\validation\image as constraint;
 use Symfony\Component\Validator\Constraints\Image as sf_constraint;
@@ -30,19 +29,21 @@ class imageType extends AbstractType
     {
         $resolver->setDefault('error_bubbling', false);
 
-        helper::add_normalizers($resolver, [
-            'widget_config' => [
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'map_action_elements' => false,
                 'show_title' => true,
                 'show_description' => false,
                 'sortable' => false
-            ],
-            'type_config' => [
+            ]);
+        });
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'do_not_save_archival' => true,
                 'derived_images' => [],
                 'filter_chain' => null
-            ]
-        ]);
+            ]);
+        });
 
         $resolver->setNormalizer('constraints', function (Options $options, $value) {
             if ($options['required']) {

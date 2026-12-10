@@ -11,7 +11,6 @@ use midcom\datamanager\extension\transformer\attachmentTransformer;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use midcom\datamanager\extension\helper;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
@@ -27,15 +26,15 @@ class attachmentType extends AbstractType
      */
     public function configureOptions(OptionsResolver $resolver) : void
     {
-        helper::add_normalizers($resolver, [
-            'widget_config' => [
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'map_action_elements' => false,
                 'show_title' => true,
                 'title_required' => true,
                 'show_description' => false,
                 'sortable' => false
-            ]
-        ]);
+            ]);
+        });
         $resolver->setDefault('error_bubbling', false);
     }
 

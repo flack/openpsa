@@ -11,7 +11,6 @@ use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\Form\AbstractType;
 use midcom\datamanager\extension\transformer\otherTransformer;
 use midcom\datamanager\extension\transformer\multipleTransformer;
-use midcom\datamanager\extension\helper;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 /**
@@ -25,16 +24,15 @@ class otherType extends AbstractType
     public function configureOptions(OptionsResolver $resolver) : void
     {
         $resolver->setDefault('error_bubbling', false);
-        $resolver->setNormalizer('type_config', function (Options $options, $value) {
-            $type_defaults = [
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver, Options $parent) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'options' => [],
                 'allow_other' => true,
-                'allow_multiple' => ($options['dm2_type'] == 'mnrelation'),
+                'allow_multiple' => ($parent['dm2_type'] == 'mnrelation'),
                 'require_corresponding_option' => true,
                 'multiple_storagemode' => 'serialized',
                 'multiple_separator' => '|'
-            ];
-            return helper::normalize($type_defaults, $value);
+            ]);
         });
     }
 

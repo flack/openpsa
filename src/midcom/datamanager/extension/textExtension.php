@@ -24,14 +24,14 @@ class textExtension extends AbstractTypeExtension
      */
     public function configureOptions(OptionsResolver $resolver) : void
     {
-        helper::add_normalizers($resolver, [
-            'type_config' => [
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'forbidden_patterns' => [],
                 'maxlength' => 0,
                 'purify' => false,
                 'purify_config' => []
-            ]
-        ]);
+            ]);
+        });
         $resolver->setNormalizer('constraints', function (Options $options, $value) {
             if (!empty($options['type_config']['forbidden_patterns'])) {
                 $value[] = new validator(['forbidden_patterns' => $options['type_config']['forbidden_patterns']]);

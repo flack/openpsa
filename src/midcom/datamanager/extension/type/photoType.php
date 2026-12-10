@@ -6,7 +6,6 @@
 namespace midcom\datamanager\extension\type;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use midcom\datamanager\extension\helper;
 use Symfony\Component\Form\AbstractType;
 
 /**
@@ -19,19 +18,13 @@ class photoType extends AbstractType
      */
     public function configureOptions(OptionsResolver $resolver) : void
     {
-        helper::add_normalizers($resolver, [
-            'widget_config' => [
-                'map_action_elements' => false,
-                'show_title' => false,
-                'show_description' => false,
-                'sortable' => false
-            ],
-            'type_config' => [
-                'do_not_save_archival' => false,
-                'derived_images' => [],
-                'filter_chain' => null
-            ]
-        ]);
+        // Only the defaults that differ from imageType
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $resolver->setDefault('show_title', false);
+        });
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setDefault('do_not_save_archival', false);
+        });
     }
 
     public function getParent() : ?string

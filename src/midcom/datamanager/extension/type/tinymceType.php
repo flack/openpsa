@@ -11,7 +11,6 @@ use Symfony\Component\OptionsResolver\Options;
 use midcom_helper_misc;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use midcom\datamanager\extension\helper;
 use midcom_helper__componentloader;
 use midcom_services_i18n;
 use Symfony\Component\Form\AbstractType;
@@ -40,17 +39,16 @@ class tinymceType extends AbstractType
             return \midcom_baseclasses_components_configuration::get('midcom.datamanager', 'config');
         });
 
-        $resolver->setNormalizer('widget_config', function (Options $options, $value) {
-            $widget_defaults = [
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver, Options $parent) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'height' => 25,
                 'width' => 80,
                 'mode' => 'exact',
-                'theme' => $options['config']->get('tinymce_default_theme'),
+                'theme' => $parent['config']->get('tinymce_default_theme'),
                 'local_config' => '',
                 'use_imagepopup' => $this->componentloader->is_installed('midcom.helper.imagepopup'),
                 'mce_config_snippet' => null
-            ];
-            return helper::normalize($widget_defaults, $value);
+            ]);
         });
     }
 

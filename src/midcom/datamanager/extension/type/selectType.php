@@ -10,7 +10,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\OptionsResolver\Options;
 use midcom\datamanager\extension\transformer\multipleTransformer;
 use Symfony\Component\Form\FormBuilderInterface;
-use midcom\datamanager\extension\helper;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\ChoiceList\Loader\CallbackChoiceLoader;
@@ -57,25 +56,24 @@ class selectType extends AbstractType
             'placeholder' => false
         ]);
 
-        $resolver->setNormalizer('type_config', function (Options $options, $value) {
-            $type_defaults = [
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver, Options $parent) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'options' => [],
                 'option_callback' => null,
                 'option_callback_arg' => null,
                 'allow_other' => false,
-                'allow_multiple' => ($options['dm2_type'] == 'mnrelation'),
+                'allow_multiple' => ($parent['dm2_type'] == 'mnrelation'),
                 'require_corresponding_option' => true,
                 'multiple_storagemode' => 'serialized',
                 'multiple_separator' => '|'
-            ];
-            return helper::normalize($type_defaults, $value);
+            ]);
         });
-        helper::add_normalizers($resolver, [
-            'widget_config' => [
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'height' => 6,
                 'jsevents' => []
-            ]
-        ]);
+            ]);
+        });
     }
 
     /**

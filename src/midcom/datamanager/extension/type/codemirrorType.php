@@ -10,7 +10,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use midcom\datamanager\extension\helper;
 use midcom\datamanager\validation\php;
 use Symfony\Component\Form\AbstractType;
 
@@ -31,18 +30,19 @@ class codemirrorType extends AbstractType
             return $value;
         };
         $resolver->setDefault('attr', $map_attr);
-        helper::add_normalizers($resolver, [
-            'widget_config' => [
+        // height & width come from textareaExtension
+        $resolver->setOptions('widget_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'enabled' => true,
-                'language' => 'php',
-                'height' => 6,
-                'width' => 50
-            ],
-            'type_config' => [
+                'language' => 'php'
+            ]);
+        });
+        $resolver->setOptions('type_config', function (OptionsResolver $resolver) {
+            $resolver->setIgnoreUndefined()->setDefaults([
                 'output_mode' => 'code',
                 'modes' => ['xml', 'javascript', 'css', 'clike', 'php'],
-            ]
-        ]);
+            ]);
+        });
 
         $resolver->setNormalizer('constraints', function (Options $options, $value) {
             if ($options['dm2_type'] == 'php') {
