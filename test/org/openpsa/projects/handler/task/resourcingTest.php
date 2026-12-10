@@ -40,7 +40,7 @@ class resourcingTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'resourcing', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/resourcing/' . self::$_task->guid . '/');
         $this->assertEquals('task_resourcing', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -50,7 +50,7 @@ class resourcingTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'resourcing', 'prospects', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/resourcing/prospects/' . self::$_task->guid . '/');
         $this->assertEquals('task_resourcing_prospects', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -66,7 +66,7 @@ class resourcingTest extends openpsa_testcase
             'orgOpenpsaObtype' => org_openpsa_projects_task_resource_dba::RESOURCE
         ]);
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'resourcing', 'prospect', $prospect->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/resourcing/prospect/' . $prospect->guid . '/');
         $this->assertEquals('task_resourcing_prospect_slots', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

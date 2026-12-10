@@ -24,7 +24,7 @@ class shellTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'shell']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/shell/');
         $this->assertEquals('shell', $data['handler_id']);
         $this->assertContains('midcom_db_topic', $data['dba_classes']);
         $this->assertContains('org_openpsa_invoices_invoice_dba', $data['dba_classes']);
@@ -54,7 +54,7 @@ class shellTest extends openpsa_testcase
     private function lint(string $code) : array
     {
         $request = Request::create('/', 'POST', ['code' => $code]);
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'shell', 'lint'], $request);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/shell/lint/', $request);
         $this->assertEquals('shell_lint', $data['handler_id']);
         return json_decode($data['__openpsa_testcase_response']->getContent(), true);
     }

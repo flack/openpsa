@@ -35,13 +35,13 @@ class feedTest extends openpsa_testcase
 
     public function testHandler_index()
     {
-        $data = $this->run_handler(self::$topic, ['feeds']);
+        $data = $this->run_handler(self::$topic, 'feeds/');
         $this->assertEquals('feed-index', $data['handler_id']);
     }
 
     public function testHandler_feed()
     {
-        $data = $this->run_handler(self::$topic, ['feeds', 'category', 'dummy']);
+        $data = $this->run_handler(self::$topic, 'feeds/category/dummy/');
         $this->assertEquals('feed-category-rss2', $data['handler_id']);
 
         $data = $this->run_handler(self::$topic, 'rss.xml');

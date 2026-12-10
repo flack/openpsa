@@ -32,7 +32,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['create']);
+        $data = $this->run_handler('org.openpsa.user', 'create/');
         $this->assertEquals('user_create', $data['handler_id']);
 
         $username = uniqid(__FUNCTION__);
@@ -48,7 +48,7 @@ class createTest extends openpsa_testcase
             'send_welcome_mail' => '1'
         ];
 
-        $data = $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.user', ['create']);
+        $data = $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.user', 'create/');
         $url = $this->get_dialog_url($data);
 
         $tokens = explode('/', trim($url, '/'));
@@ -72,7 +72,7 @@ class createTest extends openpsa_testcase
 
         $group = $this->create_object(midcom_db_group::class);
 
-        $data = $this->run_handler('org.openpsa.user', ['create', $group->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'create/' . $group->guid . '/');
         $this->assertEquals('user_create_group', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

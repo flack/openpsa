@@ -34,7 +34,7 @@ class actionTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'members', self::$_group->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/members/' . self::$_group->guid . '/');
         $this->assertEquals('group_members', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -44,7 +44,7 @@ class actionTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'subgroups', self::$_group->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/subgroups/' . self::$_group->guid . '/');
         $this->assertEquals('group_subgroups', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -64,7 +64,7 @@ class actionTest extends openpsa_testcase
             'title' => 'test'
         ]);
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'update_member_title', self::$_group->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/update_member_title/' . self::$_group->guid . '/');
         $this->assertEquals('group_update_member_title', $data['handler_id']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->status);
 

@@ -34,7 +34,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', []);
+        $data = $this->run_handler('org.openpsa.invoices', '');
         $this->assertEquals('dashboard', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -44,7 +44,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['list', 'json', 'all']);
+        $data = $this->run_handler('org.openpsa.invoices', 'list/json/all/');
         $this->assertEquals('list_json_type', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -54,7 +54,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['list', 'customer', 'all', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'list/customer/all/' . self::$_person->guid . '/');
         $this->assertEquals('list_customer_all', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -74,7 +74,7 @@ class listTest extends openpsa_testcase
         ];
         $this->create_object(org_openpsa_invoices_invoice_item_dba::class, $attributes);
 
-        $data = $this->run_handler('org.openpsa.invoices', ['list', 'deliverable', $deliverable->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'list/deliverable/' . $deliverable->guid . '/');
         $this->assertEquals('list_deliverable_all', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

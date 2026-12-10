@@ -39,7 +39,7 @@ class relatedtoTest extends openpsa_testcase
     public function testHandler_render_sort()
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
-        $data = $this->run_handler('org.openpsa.invoices', ['__mfa', 'org.openpsa.relatedto', 'render', self::$_object_from->guid, 'both', 'default']);
+        $data = $this->run_handler('org.openpsa.invoices', '__mfa/org.openpsa.relatedto/render/' . self::$_object_from->guid . '/both/default/');
         $this->assertEquals('render_sort', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -49,7 +49,7 @@ class relatedtoTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['__mfa', 'org.openpsa.relatedto', 'render', self::$_object_from->guid, 'both']);
+        $data = $this->run_handler('org.openpsa.invoices', '__mfa/org.openpsa.relatedto/render/' . self::$_object_from->guid . '/both/');
         $this->assertEquals('render', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -60,7 +60,7 @@ class relatedtoTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['__mfa', 'org.openpsa.relatedto', 'ajax', 'confirm', self::$_relation->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', '__mfa/org.openpsa.relatedto/ajax/confirm/' . self::$_relation->guid . '/');
         $this->assertEquals('ajax_object', $data['handler_id']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->result);
 
@@ -78,7 +78,7 @@ class relatedtoTest extends openpsa_testcase
         $salesproject = $this->create_object(org_openpsa_sales_salesproject_dba::class);
         $relation = org_openpsa_relatedto_plugin::create(self::$_object_from, 'org.openpsa.invoices', $salesproject, 'org.openpsa.sales');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['__mfa', 'org.openpsa.relatedto', 'delete', $relation->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', '__mfa/org.openpsa.relatedto/delete/' . $relation->guid . '/');
         $this->assertEquals('delete', $data['handler_id']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->result);
 

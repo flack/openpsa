@@ -66,7 +66,7 @@ class adminTest extends openpsa_testcase
         $at_entry = $this->create_object(midcom_services_at_entry_dba::class, $at_parameters);
         org_openpsa_relatedto_plugin::create($at_entry, 'midcom.services.at', $deliverable, 'org.openpsa.sales');
 
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'edit', $deliverable->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/edit/' . $deliverable->guid . '/');
         $this->assertEquals('deliverable_edit', $data['handler_id']);
 
         $group = $data['controller']->get_datamanager()->get_form()->get('next_cycle');
@@ -83,7 +83,7 @@ class adminTest extends openpsa_testcase
             'plannedUnits' => '1'
         ];
 
-        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.sales', ['deliverable', 'edit', $deliverable->guid]);
+        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.sales', 'deliverable/edit/' . $deliverable->guid . '/');
         $this->assertCount(0, $deliverable->get_at_entries());
 
         midcom::get()->auth->drop_sudo();
@@ -98,7 +98,7 @@ class adminTest extends openpsa_testcase
             'product' => self::$_product->id,
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'delete', $deliverable->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/delete/' . $deliverable->guid . '/');
         $this->assertEquals('deliverable_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

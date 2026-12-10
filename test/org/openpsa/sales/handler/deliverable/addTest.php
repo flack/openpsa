@@ -53,7 +53,7 @@ class addTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.sales');
 
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'add', $this->_salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/add/' . $this->_salesproject->guid . '/');
         $this->assertEquals('deliverable_add', $data['handler_id']);
 
         $formdata = [
@@ -61,7 +61,7 @@ class addTest extends openpsa_testcase
             'plannedUnits' => '1',
         ];
         $this->set_dm_formdata($data['controller'], $formdata);
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'add', $this->_salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/add/' . $this->_salesproject->guid . '/');
         $url = $this->get_dialog_url($data);
 
         $this->assertEquals('salesproject/' . $this->_salesproject->guid . '/', $url);
@@ -82,7 +82,7 @@ class addTest extends openpsa_testcase
         $this->_product->delivery = org_openpsa_products_product_dba::DELIVERY_SUBSCRIPTION;
         $this->_product->update();
 
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'add', $this->_salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/add/' . $this->_salesproject->guid . '/');
 
         $formdata = [
             'title' => 'TEST ' . __CLASS__ . '_' . time(),
@@ -92,7 +92,7 @@ class addTest extends openpsa_testcase
         ];
 
         $this->set_dm_formdata($data['controller'], $formdata);
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'add', $this->_salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/add/' . $this->_salesproject->guid . '/');
         $url = $this->get_dialog_url($data);
 
         $this->assertEquals('salesproject/' . $this->_salesproject->guid . '/', $url);

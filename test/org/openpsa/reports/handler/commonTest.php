@@ -52,7 +52,7 @@ class commonTest extends openpsa_testcase
 
         $query = $this->create_object(org_openpsa_reports_query_dba::class);
 
-        $url = $this->run_relocate_handler('org.openpsa.reports', ['delete', $query->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.reports', 'delete/' . $query->guid . '/');
         $this->assertEquals('', $url);
 
         midcom::get()->auth->drop_sudo();

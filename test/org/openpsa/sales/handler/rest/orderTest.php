@@ -45,7 +45,7 @@ class orderTest extends openpsa_testcase
             'product_id' => self::$_product->id
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['rest', 'order']);
+        $data = $this->run_handler('org.openpsa.sales', 'rest/order/');
         $this->assertEquals('sales_order_rest', $data['handler_id']);
 
         $response = $data['__openpsa_testcase_response'];
@@ -67,7 +67,7 @@ class orderTest extends openpsa_testcase
 
         $this->set_post_data(['person_guid' => self::$_person->guid]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['rest', 'order']);
+        $data = $this->run_handler('org.openpsa.sales', 'rest/order/');
         $this->assertEquals(500, $data['__openpsa_testcase_response']->getStatusCode());
 
         midcom::get()->auth->drop_sudo();

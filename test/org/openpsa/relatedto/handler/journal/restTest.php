@@ -27,7 +27,7 @@ class restTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'rest', 'journalentry']);
+        $data = $this->run_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/rest/journalentry/');
         $this->assertEquals('journal_entry_rest', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

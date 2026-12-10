@@ -36,7 +36,7 @@ class personTest extends openpsa_testcase
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $_GET = ['guid' => self::$_person->guid];
 
-        $data = $this->run_handler('org.openpsa.contacts', ['rest', 'person']);
+        $data = $this->run_handler('org.openpsa.contacts', 'rest/person/');
         $this->assertEquals('person_rest', $data['handler_id']);
 
         $response = $data['__openpsa_testcase_response'];
@@ -56,7 +56,7 @@ class personTest extends openpsa_testcase
             'group_id' => $group->id
         ]);
 
-        $data = $this->run_handler('org.openpsa.contacts', ['rest', 'person']);
+        $data = $this->run_handler('org.openpsa.contacts', 'rest/person/');
         $response = $data['__openpsa_testcase_response'];
         $this->assertEquals(200, $response->getStatusCode());
 

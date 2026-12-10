@@ -29,7 +29,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.slideshow');
 
-        $data = $this->run_handler('org.openpsa.slideshow', ['edit']);
+        $data = $this->run_handler('org.openpsa.slideshow', 'edit/');
         $this->assertEquals('edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -47,7 +47,7 @@ class editTest extends openpsa_testcase
             'guids' => $image->guid
         ];
 
-        $data = $this->run_handler('org.openpsa.slideshow', ['edit', 'ajax']);
+        $data = $this->run_handler('org.openpsa.slideshow', 'edit/ajax/');
         $this->assertEquals('edit_ajax', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -57,7 +57,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.slideshow');
 
-        $url = $this->run_relocate_handler('org.openpsa.slideshow', ['recreate']);
+        $url = $this->run_relocate_handler('org.openpsa.slideshow', 'recreate/');
         $this->assertEquals('edit/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -67,7 +67,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.slideshow');
 
-        $url = $this->run_relocate_handler('org.openpsa.slideshow', ['recreate_folder_thumbnails']);
+        $url = $this->run_relocate_handler('org.openpsa.slideshow', 'recreate_folder_thumbnails/');
         $this->assertEquals('', $url);
 
         midcom::get()->auth->drop_sudo();

@@ -32,7 +32,7 @@ class workingonTest extends openpsa_testcase
     public function testHandler_workingon()
     {
         $this->create_object(org_openpsa_expenses_hour_report_dba::class, ['task' => self::$task->id]);
-        $data = $this->run_handler('org.openpsa.mypage', ['workingon']);
+        $data = $this->run_handler('org.openpsa.mypage', 'workingon/');
         $this->assertEquals('workingon', $data['handler_id']);
     }
 
@@ -44,7 +44,7 @@ class workingonTest extends openpsa_testcase
             'action' => 'stop',
         ]);
 
-        $url = $this->run_relocate_handler('org.openpsa.mypage', ['workingon', 'set']);
+        $url = $this->run_relocate_handler('org.openpsa.mypage', 'workingon/set/');
         $this->assertEquals('workingon/', $url);
     }
 }

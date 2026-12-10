@@ -31,7 +31,7 @@ class configurationTest extends openpsa_testcase
             'name' => uniqid('config')
         ]);
 
-        $data = $this->run_handler($topic, ['config']);
+        $data = $this->run_handler($topic, 'config/');
         $this->assertEquals('config', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -41,7 +41,7 @@ class redirectTest extends openpsa_testcase
         ];
         $tinyurl = $this->create_object(net_nemein_redirector_tinyurl_dba::class, $attributes);
 
-        $url = $this->run_relocate_handler(self::$_topic, [$tinyurl->name]);
+        $url = $this->run_relocate_handler(self::$_topic, $tinyurl->name . '/');
         $this->assertEquals('test', $url);
 
         midcom::get()->auth->drop_sudo();

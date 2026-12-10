@@ -33,7 +33,7 @@ class deleteTest extends openpsa_testcase
 
         $group = $this->create_object(midcom_db_group::class);
 
-        $data = $this->run_handler('org.openpsa.user', ['group', 'delete', $group->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'group/delete/' . $group->guid . '/');
         $this->assertEquals('group_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

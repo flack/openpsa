@@ -31,7 +31,7 @@ class notfoundTest extends openpsa_testcase
 
     public function testHandler_notfound()
     {
-        $data = $this->run_handler(self::$_topic, ['notfound', 'test']);
+        $data = $this->run_handler(self::$_topic, 'notfound/test/');
         $this->assertEquals('notfound', $data['handler_id']);
     }
 }

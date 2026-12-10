@@ -33,7 +33,7 @@ class billingdataTest extends openpsa_testcase
         $_GET = $params;
 
         ob_start();
-        $data = $this->run_handler('org.openpsa.invoices', ['rest', 'billingdata']);
+        $data = $this->run_handler('org.openpsa.invoices', 'rest/billingdata/');
         ob_end_clean();
 
         return $data['__openpsa_testcase_response'];

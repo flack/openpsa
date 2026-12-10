@@ -20,7 +20,7 @@ class lostpasswordTest extends openpsa_testcase
 {
     public function test_handler_lostpassword()
     {
-        $data = $this->run_handler('org.openpsa.user', ['lostpassword']);
+        $data = $this->run_handler('org.openpsa.user', 'lostpassword/');
         $this->assertEquals('lostpassword', $data['handler_id']);
 
         $user = self::create_user();
@@ -31,7 +31,7 @@ class lostpasswordTest extends openpsa_testcase
         ];
 
         $this->set_dm_formdata($data['controller'], $formdata);
-        $data = $this->run_handler('org.openpsa.user', ['lostpassword']);
+        $data = $this->run_handler('org.openpsa.user', 'lostpassword/');
         $this->assertEquals([], $data['controller']->get_errors());
 
         $user->refresh();

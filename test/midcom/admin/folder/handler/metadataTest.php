@@ -23,7 +23,7 @@ class metadataTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midcom.admin.folder');
         $node = self::get_component_node('net.nehmer.static');
 
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'folder', 'metadata', $node->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__ais/folder/metadata/' . $node->guid . '/');
         $this->assertEquals('metadata', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

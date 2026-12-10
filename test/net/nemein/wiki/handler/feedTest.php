@@ -31,7 +31,7 @@ class feedTest extends openpsa_testcase
 
     public function testHandler_rss()
     {
-        $data = $this->run_handler(self::$_topic, ['rss.xml']);
+        $data = $this->run_handler(self::$_topic, 'rss.xml/');
         $this->assertEquals('rss', $data['handler_id']);
     }
 }

@@ -45,7 +45,7 @@ class loggerTest extends openpsa_testcase
         $_POST = ['token' => $token];
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['logger', 'bounce']);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'logger/bounce/');
         $this->assertEquals('log_bounce', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -64,7 +64,7 @@ class loggerTest extends openpsa_testcase
         $_POST = ['token' => $token, 'link' => 'dummy'];
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['logger', 'link']);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'logger/link/');
         $this->assertEquals('log_link', $data['handler_id']);
 
         $qb = org_openpsa_directmarketing_link_log_dba::new_query_builder();
@@ -95,7 +95,7 @@ class loggerTest extends openpsa_testcase
         $_POST = ['token' => $token, 'link' => 'dummy'];
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $url = $this->run_relocate_handler('org.openpsa.directmarketing', ['logger', 'redirect', $token, 'dummy']);
+        $url = $this->run_relocate_handler('org.openpsa.directmarketing', 'logger/redirect/' . $token . '/dummy/');
         $this->assertEquals('dummy', $url);
 
         $qb = org_openpsa_directmarketing_link_log_dba::new_query_builder();
@@ -117,7 +117,7 @@ class loggerTest extends openpsa_testcase
     {
         $_GET = ['link' => 'dummy'];
 
-        $url = $this->run_relocate_handler('org.openpsa.directmarketing', ['logger', 'redirect', 'dummy']);
+        $url = $this->run_relocate_handler('org.openpsa.directmarketing', 'logger/redirect/dummy/');
         $this->assertEquals('dummy', $url);
     }
 }

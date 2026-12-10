@@ -39,7 +39,7 @@ class deliverableTest extends openpsa_testcase
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $_GET = ['guid' => $deliverable->guid];
 
-        $data = $this->run_handler('org.openpsa.sales', ['rest', 'deliverable']);
+        $data = $this->run_handler('org.openpsa.sales', 'rest/deliverable/');
         $this->assertEquals('deliverable_rest', $data['handler_id']);
 
         $response = $data['__openpsa_testcase_response'];
@@ -60,7 +60,7 @@ class deliverableTest extends openpsa_testcase
             'title' => __FUNCTION__
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['rest', 'deliverable']);
+        $data = $this->run_handler('org.openpsa.sales', 'rest/deliverable/');
         $this->assertEquals(200, $data['__openpsa_testcase_response']->getStatusCode());
 
         $deliverable->refresh();

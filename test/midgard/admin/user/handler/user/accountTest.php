@@ -30,7 +30,7 @@ class accountTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'account', self::$_user->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/account/' . self::$_user->guid . '/');
         $this->assertEquals('user_edit_account', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -40,7 +40,7 @@ class accountTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'account', 'delete', self::$_user->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/account/delete/' . self::$_user->guid . '/');
         $this->assertEquals('user_delete_account', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -50,7 +50,7 @@ class accountTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'password']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/password/');
         $this->assertEquals('user_passwords', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

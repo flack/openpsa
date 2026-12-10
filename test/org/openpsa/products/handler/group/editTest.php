@@ -30,7 +30,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['edit', self::$_group->guid]);
+        $data = $this->run_handler('org.openpsa.products', 'edit/' . self::$_group->guid . '/');
         $this->assertEquals('edit_product_group', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

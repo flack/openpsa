@@ -30,11 +30,11 @@ class searchTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['search']);
+        $data = $this->run_handler('org.openpsa.contacts', 'search/');
         $this->assertEquals('search', $data['handler_id']);
 
         $_GET = ['query' => 'firstname lastname'];
-        $this->run_handler('org.openpsa.contacts', ['search']);
+        $this->run_handler('org.openpsa.contacts', 'search/');
         midcom::get()->auth->drop_sudo();
     }
 
@@ -42,7 +42,7 @@ class searchTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['search', 'autocomplete']);
+        $data = $this->run_handler('org.openpsa.contacts', 'search/autocomplete/');
         $this->assertEquals('search_autocomplete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

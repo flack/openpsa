@@ -35,7 +35,7 @@ class itemsTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['invoice', 'items', self::$_invoice->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'invoice/items/' . self::$_invoice->guid . '/');
         $this->assertEquals('invoice_items', $data['handler_id']);
         $this->assertCount(1, $data['entries']);
 
@@ -51,7 +51,7 @@ class itemsTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
         $this->set_post_data([]);
-        $url = $this->run_relocate_handler('org.openpsa.invoices', ['invoice', 'recalculation', self::$_invoice->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.invoices', 'invoice/recalculation/' . self::$_invoice->guid . '/');
         $this->assertEquals('invoice/' . self::$_invoice->guid . '/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -70,7 +70,7 @@ class itemsTest extends openpsa_testcase
             'quantity' => 10
         ];
 
-        $data = $this->run_handler('org.openpsa.invoices', ['invoice', 'itemedit', self::$_invoice->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'invoice/itemedit/' . self::$_invoice->guid . '/');
         $this->assertEquals('invoice_item_edit', $data['handler_id']);
 
         $item->refresh();
@@ -91,7 +91,7 @@ class itemsTest extends openpsa_testcase
             'position' => 5
         ]);
 
-        $data = $this->run_handler('org.openpsa.invoices', ['invoice', 'itemposition']);
+        $data = $this->run_handler('org.openpsa.invoices', 'invoice/itemposition/');
         $this->assertEquals('invoice_item_position', $data['handler_id']);
 
         $item->refresh();

@@ -24,7 +24,7 @@ class wizardTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midcom.core');
         $topic = new midcom_db_topic;
         $topic->component = 'midcom.core.nullcomponent';
-        $data = $this->run_handler($topic, ['wizard']);
+        $data = $this->run_handler($topic, 'wizard/');
         $this->assertEquals('wizard', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }

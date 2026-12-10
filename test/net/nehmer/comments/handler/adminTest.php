@@ -38,7 +38,7 @@ class adminTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('net.nehmer.comments');
 
-        $data = $this->run_handler('net.nehmer.comments', ['moderate', $status]);
+        $data = $this->run_handler('net.nehmer.comments', 'moderate/' . $status . '/');
         $this->assertEquals('moderate', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -69,7 +69,7 @@ class adminTest extends openpsa_testcase
             'guid' => $comment->guid
         ]);
 
-        $data = $this->run_handler('net.nehmer.comments', ['moderate', 'ajax', 'latest']);
+        $data = $this->run_handler('net.nehmer.comments', 'moderate/ajax/latest/');
         $this->assertEquals('moderate_ajax', $data['handler_id']);
 
         $qb = net_nehmer_comments_comment::new_query_builder();

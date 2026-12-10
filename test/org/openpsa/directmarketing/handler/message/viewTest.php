@@ -34,7 +34,7 @@ class viewTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/' . $message->guid . '/');
         $this->assertEquals('message_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

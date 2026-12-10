@@ -28,7 +28,7 @@ class bookingsTest extends openpsa_testcase
             'project' => $project->id
         ]);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['bookings', $task->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'bookings/' . $task->guid . '/');
         $this->assertEquals('bookings', $data['handler_id']);
     }
 }

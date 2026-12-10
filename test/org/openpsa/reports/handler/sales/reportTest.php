@@ -37,7 +37,7 @@ class reportTest extends openpsa_testcase
 
         $query = $this->create_object(org_openpsa_reports_query_dba::class);
 
-        $data = $this->run_handler('org.openpsa.reports', ['sales', 'edit', $query->guid]);
+        $data = $this->run_handler('org.openpsa.reports', 'sales/edit/' . $query->guid . '/');
         $this->assertEquals('sales_edit_report_guid', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -83,7 +83,7 @@ class reportTest extends openpsa_testcase
         $query = $this->create_object(org_openpsa_reports_query_dba::class);
         $timestamp = date('Y_m_d', $query->metadata->created);
 
-        $url = $this->run_relocate_handler('org.openpsa.reports', ['sales', $query->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.reports', 'sales/' . $query->guid . '/');
 
         $this->assertEquals('sales/' . $query->guid . '/' . $timestamp . '_sales.html', $url);
 
@@ -96,7 +96,7 @@ class reportTest extends openpsa_testcase
 
         $this->create_object(org_openpsa_reports_query_dba::class);
 
-        $data = $this->run_handler('org.openpsa.reports', ['sales']);
+        $data = $this->run_handler('org.openpsa.reports', 'sales/');
         $this->assertEquals('sales_report', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

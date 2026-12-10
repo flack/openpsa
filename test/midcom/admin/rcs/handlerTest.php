@@ -41,10 +41,10 @@ class handlerTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('midcom.admin.rcs');
 
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'rcs', self::$_object->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__ais/rcs/' . self::$_object->guid . '/');
         $this->assertEquals('history', $data['handler_id']);
 
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'rcs', $object_without_history->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__ais/rcs/' . $object_without_history->guid . '/');
         $this->assertEquals('history', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -55,7 +55,7 @@ class handlerTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midcom.admin.rcs');
 
         $first = midcom::get()->rcs->load_backend(self::$_object)->get_history()->get_first()['revision'];
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'rcs', 'preview', self::$_object->guid, $first]);
+        $data = $this->run_handler('net.nehmer.static', '__ais/rcs/preview/' . self::$_object->guid . '/' . $first . '/');
         $this->assertEquals('preview', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -68,7 +68,7 @@ class handlerTest extends openpsa_testcase
         $history = midcom::get()->rcs->load_backend(self::$_object)->get_history();
         $first = $history->get_first()['revision'];
         $last = $history->get_last()['revision'];
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'rcs', 'diff', self::$_object->guid, $first, $last]);
+        $data = $this->run_handler('net.nehmer.static', '__ais/rcs/diff/' . self::$_object->guid . '/' . $first . '/' . $last . '/');
         $this->assertEquals('diff', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -79,7 +79,7 @@ class handlerTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midcom.admin.rcs');
 
         $first = midcom::get()->rcs->load_backend(self::$_object)->get_history()->get_first()['revision'];
-        $this->run_relocate_handler('net.nehmer.static', ['__ais', 'rcs', 'restore', self::$_object->guid, $first]);
+        $this->run_relocate_handler('net.nehmer.static', '__ais/rcs/restore/' . self::$_object->guid . '/' . $first . '/');
 
         $restored = new midcom_db_person(self::$_object->guid);
         $this->assertNotEquals('test', $restored->lastname);

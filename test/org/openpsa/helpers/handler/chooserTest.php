@@ -33,7 +33,7 @@ class chooserTest extends openpsa_testcase
             'chooser_widget_id' => 'org_openpsa_sales_customerContact_chooser',
             'defaults' => ['openpsa' => 'undefined']
         ];
-        $handler_args = ['__mfa', 'org.openpsa.helpers', 'chooser', 'create', 'org_openpsa_contacts_person_dba'];
+        $handler_args = '__mfa/org.openpsa.helpers/chooser/create/org_openpsa_contacts_person_dba/';
         // The chooser needs to resolve the contacts node through NAP, so we have to run it from the site root
         $root_topic = midcom_db_topic::get_cached(midcom::get()->config->get('midcom_root_topic_guid'));
 

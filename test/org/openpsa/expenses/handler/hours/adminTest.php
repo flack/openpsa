@@ -38,7 +38,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'edit', self::$_report->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/edit/' . self::$_report->guid . '/');
         $this->assertEquals('hours_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -48,7 +48,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'delete', self::$_report->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/delete/' . self::$_report->guid . '/');
         $this->assertEquals('hours_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -58,7 +58,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'create', 'hour_report']);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/create/hour_report/');
         $this->assertEquals('hours_create', $data['handler_id']);
 
         $person = $this->create_object(midcom_db_person::class);
@@ -74,7 +74,7 @@ class adminTest extends openpsa_testcase
             ],
         ];
 
-        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.expenses', ['hours', 'create', 'hour_report']);
+        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.expenses', 'hours/create/hour_report/');
         $qb = org_openpsa_expenses_hour_report_dba::new_query_builder();
         $qb->add_constraint('task', '=', self::$_task->id);
         $qb->add_constraint('description', '=', __CLASS__ . '::' . __FUNCTION__);
@@ -89,7 +89,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'create', 'task', 'hour_report', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/create/task/hour_report/' . self::$_task->guid . '/');
         $this->assertEquals('hours_create_task', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -100,7 +100,7 @@ class adminTest extends openpsa_testcase
         $invoice = $this->create_object(org_openpsa_invoices_invoice_dba::class);
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'create', 'invoice', 'hour_report', $invoice->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/create/invoice/hour_report/' . $invoice->guid . '/');
         $this->assertEquals('hours_create_invoice', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -26,11 +26,11 @@ class deletedTest extends openpsa_testcase
         midcom::get()->auth->admin = true;
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $url = $this->run_relocate_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'deleted', $obj->guid]);
+        $url = $this->run_relocate_handler('net.nehmer.static', '__mfa/asgard/object/deleted/' . $obj->guid . '/');
         $this->assertEquals('__mfa/asgard/object/open/' . $obj->guid . '/', $url);
         $obj->delete();
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'deleted', $obj->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/object/deleted/' . $obj->guid . '/');
         $this->assertEquals('object_deleted', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }

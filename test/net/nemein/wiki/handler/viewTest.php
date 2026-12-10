@@ -57,19 +57,19 @@ class viewTest extends openpsa_testcase
 
     public function testHandler_view()
     {
-        $data = $this->run_handler(self::$_topic, [self::$_page->name]);
+        $data = $this->run_handler(self::$_topic, self::$_page->name . '/');
         $this->assertEquals('view', $data['handler_id']);
     }
 
     public function testHandler_raw()
     {
-        $data = $this->run_handler(self::$_topic, ['raw', self::$_page->name]);
+        $data = $this->run_handler(self::$_topic, 'raw/' . self::$_page->name . '/');
         $this->assertEquals('raw', $data['handler_id']);
     }
 
     public function testHandler_whatlinks()
     {
-        $data = $this->run_handler(self::$_topic, ['whatlinks', self::$_page->name]);
+        $data = $this->run_handler(self::$_topic, 'whatlinks/' . self::$_page->name . '/');
         $this->assertEquals('whatlinks', $data['handler_id']);
     }
 
@@ -79,7 +79,7 @@ class viewTest extends openpsa_testcase
 
         $this->set_post_data(['subscribe' => true]);
 
-        $url = $this->run_relocate_handler(self::$_topic, ['subscribe', self::$_page->name]);
+        $url = $this->run_relocate_handler(self::$_topic, 'subscribe/' . self::$_page->name . '/');
         $this->assertEquals(self::$_page->name . '/', $url);
     }
 }

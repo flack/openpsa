@@ -30,7 +30,7 @@ class agendaTest extends openpsa_testcase
         ];
         $this->create_object(org_openpsa_calendar_event_dba::class, $attributes);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['agenda', 'day', '2006-04-03']);
+        $data = $this->run_handler('org.openpsa.calendar', 'agenda/day/2006-04-03/');
         $this->assertEquals('agenda_day', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

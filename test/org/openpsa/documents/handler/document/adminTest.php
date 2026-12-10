@@ -35,7 +35,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['document', 'create']);
+        $data = $this->run_handler('org.openpsa.documents', 'document/create/');
         $this->assertEquals('document-create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -45,7 +45,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['document', 'delete', self::$_document->guid]);
+        $data = $this->run_handler('org.openpsa.documents', 'document/delete/' . self::$_document->guid . '/');
         $this->assertEquals('document-delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -55,7 +55,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['document', 'edit', self::$_document->guid]);
+        $data = $this->run_handler('org.openpsa.documents', 'document/edit/' . self::$_document->guid . '/');
         $this->assertEquals('document-edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

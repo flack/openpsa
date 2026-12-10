@@ -31,7 +31,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['product', 'create', 'default']);
+        $data = $this->run_handler('org.openpsa.products', 'product/create/default/');
         $this->assertEquals('create_product', $data['handler_id']);
 
         $formdata = [
@@ -45,7 +45,7 @@ class createTest extends openpsa_testcase
             'tags' => 'tag1'
         ];
 
-        $data = $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.products', ['product', 'create', 'default']);
+        $data = $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.products', 'product/create/default/');
         $url = $this->get_dialog_url($data);
         $qb = org_openpsa_products_product_dba::new_query_builder();
         $qb->add_constraint('productGroup', '=', self::$_group->id);
@@ -61,7 +61,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['product', 'create', self::$_group->id, 'default']);
+        $data = $this->run_handler('org.openpsa.products', 'product/create/' . self::$_group->id . '/default/');
         $this->assertEquals('create_group_product', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

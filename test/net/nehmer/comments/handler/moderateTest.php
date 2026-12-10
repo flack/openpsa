@@ -33,7 +33,7 @@ class moderateTest extends openpsa_testcase
             'return_url' => 'dummy'
         ]);
 
-        $url = $this->run_relocate_handler('net.nehmer.comments', ['report', 'abuse', $comment->guid]);
+        $url = $this->run_relocate_handler('net.nehmer.comments', 'report/abuse/' . $comment->guid . '/');
         $this->assertEquals('dummy', $url);
 
         $comment->refresh();
@@ -51,7 +51,7 @@ class moderateTest extends openpsa_testcase
 
         $this->set_post_data(['return_url' => 'dummy']);
 
-        $url = $this->run_relocate_handler('net.nehmer.comments', ['report', 'not_abuse', $comment->guid]);
+        $url = $this->run_relocate_handler('net.nehmer.comments', 'report/not_abuse/' . $comment->guid . '/');
         $this->assertEquals('dummy', $url);
 
         $comment->refresh();
@@ -69,7 +69,7 @@ class moderateTest extends openpsa_testcase
 
         $this->set_post_data(['return_url' => 'dummy']);
 
-        $url = $this->run_relocate_handler('net.nehmer.comments', ['report', 'confirm_junk', $comment->guid]);
+        $url = $this->run_relocate_handler('net.nehmer.comments', 'report/confirm_junk/' . $comment->guid . '/');
         $this->assertEquals('dummy', $url);
 
         $comment->refresh();

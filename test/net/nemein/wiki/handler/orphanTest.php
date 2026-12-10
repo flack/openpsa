@@ -31,7 +31,7 @@ class orphanTest extends openpsa_testcase
 
     public function testHandler_orphan()
     {
-        $data = $this->run_handler(self::$_topic, ['orphans']);
+        $data = $this->run_handler(self::$_topic, 'orphans/');
         $this->assertEquals('orphans', $data['handler_id']);
     }
 }

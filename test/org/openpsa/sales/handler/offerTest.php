@@ -35,7 +35,7 @@ class offerTest extends openpsa_testcase
     {
         $this->set_config('org.openpsa.sales', 'sales_pdfbuilder_class', test_offer_pdfbuilder::class);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'offer', self::$_salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/offer/' . self::$_salesproject->guid . '/');
         $this->assertEquals('create_offer', $data['handler_id']);
     }
 
@@ -47,7 +47,7 @@ class offerTest extends openpsa_testcase
             'salesproject' => self::$_salesproject->id
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'offer', 'edit', $offer->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/offer/edit/' . $offer->guid . '/');
         $this->assertEquals('edit_offer', $data['handler_id']);
     }
 
@@ -57,7 +57,7 @@ class offerTest extends openpsa_testcase
             'salesproject' => self::$_salesproject->id
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'offer', 'delete', $offer->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/offer/delete/' . $offer->guid . '/');
         $this->assertEquals('delete_offer', $data['handler_id']);
     }
 }

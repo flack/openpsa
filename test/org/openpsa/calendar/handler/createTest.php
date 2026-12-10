@@ -32,7 +32,7 @@ class createTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
 
         $_GET = ['start' => '2012-12-10 20:30:00'];
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'new']);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/new/');
         $this->assertEquals('new_event', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -42,7 +42,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'new']);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/new/');
         $this->assertEquals('new_event', $data['handler_id']);
 
         $title = uniqid(__CLASS__ . '::' . __FUNCTION__);
@@ -59,7 +59,7 @@ class createTest extends openpsa_testcase
             ]
         ];
         $this->set_dm_formdata($data['controller'], $formdata);
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'new']);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/new/');
 
         $this->assertEquals([], $data['controller']->get_errors(), 'Form validation failed');
 
@@ -81,7 +81,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'new', self::$_user->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/new/' . self::$_user->guid . '/');
         $this->assertEquals('new_event_with_resource', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -23,7 +23,7 @@ class undeleteTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'trash']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/trash/');
         $this->assertEquals('trash', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -34,7 +34,7 @@ class undeleteTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'trash', 'midgard_style']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/trash/midgard_style/');
         $this->assertEquals('trash_type', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -48,7 +48,7 @@ class undeleteTest extends openpsa_testcase
             'purge' => true,
             'undelete' => ['dummy']
         ];
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'trash', 'midgard_style']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/trash/midgard_style/');
         $this->assertEquals('trash_type', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

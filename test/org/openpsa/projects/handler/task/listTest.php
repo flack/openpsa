@@ -42,7 +42,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'list']);
+        $data = $this->run_handler('org.openpsa.projects', 'task/list/');
         $this->assertEquals('task-list-user', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -52,7 +52,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'list', 'project', self::$_project->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/list/project/' . self::$_project->guid . '/');
         $this->assertEquals('task-list-project', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -62,7 +62,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'list', 'json', self::$_project->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/list/json/' . self::$_project->guid . '/');
         $this->assertEquals('task-list-json', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -72,7 +72,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'list', 'task', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/list/task/' . self::$_task->guid . '/');
         $this->assertEquals('task-list-subtask', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -82,7 +82,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'list', 'open']);
+        $data = $this->run_handler('org.openpsa.projects', 'task/list/open/');
         $this->assertEquals('task-list', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -95,7 +95,7 @@ class listTest extends openpsa_testcase
         $salesproject = $this->create_object(org_openpsa_sales_salesproject_dba::class);
         $deliverable = $this->create_object(org_openpsa_sales_salesproject_deliverable_dba::class, ['salesproject' => $salesproject->id]);
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'list', 'agreement', $deliverable->id]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/list/agreement/' . $deliverable->id . '/');
         $this->assertEquals('task-list-agreement', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -37,7 +37,7 @@ class projectsTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['projects']);
+        $data = $this->run_handler('org.openpsa.invoices', 'projects/');
         $this->assertEquals('list_projects_uninvoiced', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -72,7 +72,7 @@ class projectsTest extends openpsa_testcase
             'org_openpsa_invoices_invoice_customer' => $customer->id
         ];
 
-        $url = $this->run_relocate_handler('org.openpsa.invoices', ['projects']);
+        $url = $this->run_relocate_handler('org.openpsa.invoices', 'projects/');
 
         $qb = org_openpsa_invoices_invoice_item_dba::new_query_builder();
         $qb->add_constraint('task', '=', $task->id);

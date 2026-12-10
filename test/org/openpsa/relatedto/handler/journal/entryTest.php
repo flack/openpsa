@@ -35,7 +35,7 @@ class entryTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'journalentry', 'create', self::$_object->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/create/' . self::$_object->guid . '/');
         $this->assertEquals('journal_entry_create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -45,7 +45,7 @@ class entryTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'journalentry', 'edit', self::$_entry->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/edit/' . self::$_entry->guid . '/');
         $this->assertEquals('journal_entry_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -57,7 +57,7 @@ class entryTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $url = $this->run_relocate_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'journalentry', 'delete', $entry->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/delete/' . $entry->guid . '/');
         $this->assertEquals('', $url);
 
         midcom::get()->auth->drop_sudo();

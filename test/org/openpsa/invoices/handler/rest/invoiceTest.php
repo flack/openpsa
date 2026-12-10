@@ -36,7 +36,7 @@ class invoiceTest extends openpsa_testcase
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $_GET = ['guid' => $invoice->guid];
 
-        $data = $this->run_handler('org.openpsa.invoices', ['rest', 'invoice']);
+        $data = $this->run_handler('org.openpsa.invoices', 'rest/invoice/');
         $this->assertEquals('invoice_rest', $data['handler_id']);
 
         $response = $data['__openpsa_testcase_response'];
@@ -55,7 +55,7 @@ class invoiceTest extends openpsa_testcase
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $_GET = ['guid' => '', 'person_guid' => self::$_person->guid];
 
-        $data = $this->run_handler('org.openpsa.invoices', ['rest', 'invoice']);
+        $data = $this->run_handler('org.openpsa.invoices', 'rest/invoice/');
 
         $response = $data['__openpsa_testcase_response'];
         $this->assertEquals(200, $response->getStatusCode());

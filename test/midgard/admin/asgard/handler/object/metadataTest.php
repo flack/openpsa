@@ -31,7 +31,7 @@ class metadataTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'metadata', self::$_object->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/object/metadata/' . self::$_object->guid . '/');
         $this->assertEquals('object_metadata', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

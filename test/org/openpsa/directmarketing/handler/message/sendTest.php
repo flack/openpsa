@@ -38,7 +38,7 @@ class sendTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'send_test', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/send_test/' . $message->guid . '/');
         $this->assertEquals('test_send_message', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -51,7 +51,7 @@ class sendTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'send_bg', $message->guid, '2', $at->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/send_bg/' . $message->guid . '/2/' . $at->guid . '/');
         $this->assertEquals('background_send_message', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -60,7 +60,7 @@ class sendTest extends openpsa_testcase
     public function testHandler_send_bg_missing_message()
     {
         try {
-            $this->run_handler('org.openpsa.directmarketing', ['message', 'send_bg', str_repeat('a', 32), '1', str_repeat('b', 32)]);
+            $this->run_handler('org.openpsa.directmarketing', 'message/send_bg/' . str_repeat('a', 32) . '/1/' . str_repeat('b', 32) . '/');
             $this->fail('Handler should have thrown for a missing message');
         } catch (midcom_error) {
         }
@@ -74,7 +74,7 @@ class sendTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'send', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/send/' . $message->guid . '/');
         $this->assertEquals('send_message', $data['handler_id']);
 
         // the handler schedules a background job, which must not outlive the test message

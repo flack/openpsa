@@ -30,7 +30,7 @@ class duplicatesTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['duplicates', 'person']);
+        $data = $this->run_handler('org.openpsa.contacts', 'duplicates/person/');
         $this->assertEquals('person_duplicates', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -40,7 +40,7 @@ class duplicatesTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['duplicates', 'group']);
+        $data = $this->run_handler('org.openpsa.contacts', 'duplicates/group/');
         $this->assertEquals('group_duplicates', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

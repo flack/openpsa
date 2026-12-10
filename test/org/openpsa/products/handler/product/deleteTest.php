@@ -32,7 +32,7 @@ class deleteTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['product', 'delete', self::$_product->guid]);
+        $data = $this->run_handler('org.openpsa.products', 'product/delete/' . self::$_product->guid . '/');
         $this->assertEquals('delete_product', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

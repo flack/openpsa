@@ -28,7 +28,7 @@ class csvTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $url = $this->run_relocate_handler('org.openpsa.products', ['export', 'product', 'csv']);
+        $url = $this->run_relocate_handler('org.openpsa.products', 'export/product/csv/');
         $this->assertStringEndsWith(date('Y-m-d') . '.csv', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -38,7 +38,7 @@ class csvTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['export', 'product', 'csv', 'default.csv']);
+        $data = $this->run_handler('org.openpsa.products', 'export/product/csv/default.csv/');
         $this->assertEquals('export_product_csv_schemaname', $data['handler_id']);
         $this->assertInstanceOf(StreamedResponse::class, $data['__openpsa_testcase_response']);
         $this->assertStringEndsWith('default_' . date('Y-m-d') . '.csv', $data['filename']);

@@ -38,7 +38,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['edit', self::$_article->guid]);
+        $data = $this->run_handler(self::$_topic, 'edit/' . self::$_article->guid . '/');
         $this->assertEquals('edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -49,7 +49,7 @@ class adminTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
         $_POST = ['referrer' => self::$_article->name . '/'];
-        $url = $this->run_relocate_handler(self::$_topic, ['delete', self::$_article->guid]);
+        $url = $this->run_relocate_handler(self::$_topic, 'delete/' . self::$_article->guid . '/');
         $this->assertEquals(self::$_article->name . '/', $url);
 
         midcom::get()->auth->drop_sudo();

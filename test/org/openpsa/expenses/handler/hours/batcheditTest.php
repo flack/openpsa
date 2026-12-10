@@ -48,7 +48,7 @@ class batcheditTest extends openpsa_testcase
     {
         $ids = implode(',', array_column($reports, 'id'));
         $request = Request::create('/?entries=' . $ids, empty($post) ? 'GET' : 'POST', $post);
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'batch', 'edit'], $request);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/batch/edit/', $request);
         $this->assertEquals('hours_batch_edit', $data['handler_id']);
         $response = $data['__openpsa_testcase_response'];
         if (!$response instanceof midcom_response_styled) {
@@ -70,7 +70,7 @@ class batcheditTest extends openpsa_testcase
 
         $ids = implode(',', array_column($reports, 'id'));
         $request = Request::create('/?entries=' . $ids, 'POST', $_POST);
-        return $this->run_handler('org.openpsa.expenses', ['hours', 'batch', 'edit'], $request);
+        return $this->run_handler('org.openpsa.expenses', 'hours/batch/edit/', $request);
     }
 
     public function testPrefill()

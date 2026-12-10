@@ -41,7 +41,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['json']);
+        $data = $this->run_handler('org.openpsa.user', 'json/');
         $this->assertEquals('user_list_json', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -53,7 +53,7 @@ class listTest extends openpsa_testcase
 
         $group = $this->create_object(midcom_db_group::class);
 
-        $data = $this->run_handler('org.openpsa.user', ['json', 'members', $group->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'json/members/' . $group->guid . '/');
         $this->assertEquals('user_list_json_members', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -36,7 +36,7 @@ class crudTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'new']);
+        $data = $this->run_handler('org.openpsa.projects', 'task/new/');
         $this->assertEquals('task-new', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -46,7 +46,7 @@ class crudTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'new', 'project', self::$_project->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/new/project/' . self::$_project->guid . '/');
         $this->assertEquals('task-new-2', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -56,7 +56,7 @@ class crudTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/' . self::$_task->guid . '/');
         $this->assertEquals('task_view',  $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -67,7 +67,7 @@ class crudTest extends openpsa_testcase
         $person = self::create_user(true);
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'edit', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/edit/' . self::$_task->guid . '/');
         $this->assertEquals('task_edit', $data['handler_id']);
 
         $formdata = [
@@ -82,7 +82,7 @@ class crudTest extends openpsa_testcase
             ]
         ];
 
-        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.projects', ['task', 'edit', self::$_task->guid]);
+        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.projects', 'task/edit/' . self::$_task->guid . '/');
 
         self::$_task->refresh();
         $this->assertEquals(org_openpsa_projects_task_status_dba::ACCEPTED, self::$_task->status);
@@ -94,7 +94,7 @@ class crudTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.projects');
 
-        $data = $this->run_handler('org.openpsa.projects', ['task', 'delete', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.projects', 'task/delete/' . self::$_task->guid . '/');
         $this->assertEquals('task_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

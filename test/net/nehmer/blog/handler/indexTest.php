@@ -48,7 +48,7 @@ class indexTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['category', 'dummy']);
+        $data = $this->run_handler(self::$_topic, 'category/dummy/');
         $this->assertEquals('index-category', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -58,7 +58,7 @@ class indexTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['latest', '2']);
+        $data = $this->run_handler(self::$_topic, 'latest/2/');
         $this->assertEquals('latest', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -68,7 +68,7 @@ class indexTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['ajax', 'latest', '2']);
+        $data = $this->run_handler(self::$_topic, 'ajax/latest/2/');
         $this->assertEquals('ajax-latest', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -78,7 +78,7 @@ class indexTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['category', 'latest', 'dummy', '2']);
+        $data = $this->run_handler(self::$_topic, 'category/latest/dummy/2/');
         $this->assertEquals('latest-category', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

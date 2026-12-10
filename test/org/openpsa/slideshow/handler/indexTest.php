@@ -25,7 +25,7 @@ class indexTest extends openpsa_testcase
 
     public function test_handler_index_subfolders()
     {
-        $data = $this->run_handler('org.openpsa.slideshow', ['subfolders']);
+        $data = $this->run_handler('org.openpsa.slideshow', 'subfolders/');
         $this->assertEquals('index_subfolders', $data['handler_id']);
     }
 }

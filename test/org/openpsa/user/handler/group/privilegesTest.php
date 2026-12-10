@@ -33,7 +33,7 @@ class privilegesTest extends openpsa_testcase
 
         $group = $this->create_object(midcom_db_group::class);
 
-        $data = $this->run_handler('org.openpsa.user', ['group', 'privileges', $group->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'group/privileges/' . $group->guid . '/');
         $this->assertEquals('group_privileges', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

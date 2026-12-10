@@ -44,7 +44,7 @@ class attachmentsTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'attachments', self::$_object->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/object/attachments/' . self::$_object->guid . '/');
         $this->assertEquals('object_attachments', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }
@@ -54,7 +54,7 @@ class attachmentsTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'attachments', self::$_object->guid, self::$_filename]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/object/attachments/' . self::$_object->guid . '/' . self::$_filename . '/');
         $this->assertEquals('object_attachments_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -65,7 +65,7 @@ class attachmentsTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'attachments', 'delete', self::$_object->guid, self::$_filename]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/object/attachments/delete/' . self::$_object->guid . '/' . self::$_filename . '/');
         $this->assertEquals('object_attachments_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

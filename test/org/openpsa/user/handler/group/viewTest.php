@@ -33,7 +33,7 @@ class viewTest extends openpsa_testcase
 
         $group = $this->create_object(midcom_db_group::class);
 
-        $data = $this->run_handler('org.openpsa.user', ['group', $group->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'group/' . $group->guid . '/');
         $this->assertEquals('group_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

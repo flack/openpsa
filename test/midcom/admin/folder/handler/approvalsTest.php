@@ -28,7 +28,7 @@ class approvalsTest extends openpsa_testcase
             'guid' => $node->guid,
             'return_to' => 'TEST'
         ];
-        $url = $this->run_relocate_handler('net.nehmer.static', ['__ais', 'folder', 'approve']);
+        $url = $this->run_relocate_handler('net.nehmer.static', '__ais/folder/approve/');
         $this->assertEquals('TEST', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -44,7 +44,7 @@ class approvalsTest extends openpsa_testcase
             'guid' => $node->guid,
             'return_to' => 'TEST'
         ];
-        $url = $this->run_relocate_handler('net.nehmer.static', ['__ais', 'folder', 'unapprove']);
+        $url = $this->run_relocate_handler('net.nehmer.static', '__ais/folder/unapprove/');
         $this->assertEquals('TEST', $url);
 
         midcom::get()->auth->drop_sudo();

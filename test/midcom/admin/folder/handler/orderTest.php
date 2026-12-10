@@ -22,7 +22,7 @@ class orderTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midcom.admin.folder');
 
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'folder', 'order']);
+        $data = $this->run_handler('net.nehmer.static', '__ais/folder/order/');
         $this->assertEquals('order', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

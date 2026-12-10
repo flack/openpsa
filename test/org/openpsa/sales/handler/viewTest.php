@@ -62,7 +62,7 @@ class viewTest extends openpsa_testcase
 
         $this->create_object(org_openpsa_sales_salesproject_deliverable_dba::class, $deliverable_attributes);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', self::$_salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/' . self::$_salesproject->guid . '/');
         $this->assertEquals('salesproject_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -86,19 +86,19 @@ class viewTest extends openpsa_testcase
             'id' => $deliverable->id,
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'action', 'order']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/action/order/');
         $this->assertInstanceOf(JsonResponse::class, $data['__openpsa_testcase_response']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->success);
         $deliverable->refresh();
         $this->assertEquals(org_openpsa_sales_salesproject_deliverable_dba::STATE_ORDERED, $deliverable->state);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'action', 'deliver']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/action/deliver/');
         $this->assertInstanceOf(JsonResponse::class, $data['__openpsa_testcase_response']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->success);
         $deliverable->refresh();
         $this->assertEquals(org_openpsa_sales_salesproject_deliverable_dba::STATE_DELIVERED, $deliverable->state);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'action', 'invoice']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/action/invoice/');
         $this->assertInstanceOf(JsonResponse::class, $data['__openpsa_testcase_response']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->success);
         $deliverable->refresh();
@@ -135,7 +135,7 @@ class viewTest extends openpsa_testcase
             'id' => $deliverable->id,
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'action', 'order']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/action/order/');
         $this->assertInstanceOf(JsonResponse::class, $data['__openpsa_testcase_response']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->success);
         $deliverable->refresh();
@@ -148,7 +148,7 @@ class viewTest extends openpsa_testcase
         $this->register_objects($at_entries);
         $this->assertCount(1, $at_entries);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'action', 'run_cycle']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/action/run_cycle/');
         $this->assertInstanceOf(JsonResponse::class, $data['__openpsa_testcase_response']);
         $this->assertTrue(json_decode($data['__openpsa_testcase_response']->getContent())->success);
         $deliverable->refresh();
@@ -180,7 +180,7 @@ class viewTest extends openpsa_testcase
             'pricePerUnit' => '10'
         ]);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'itemedit']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/itemedit/');
         $this->assertEquals('salesproject_itemedit', $data['handler_id']);
 
         $deliverable->refresh();

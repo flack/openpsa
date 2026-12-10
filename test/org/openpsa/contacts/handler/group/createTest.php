@@ -31,7 +31,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'create', 'organization']);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/create/organization/');
         $this->assertEquals('group_new', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -41,7 +41,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'create', 'group']);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/create/group/');
         $this->assertEquals('group_new', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -52,7 +52,7 @@ class createTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
         $group = $this->create_object(org_openpsa_contacts_group_dba::class);
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'create', 'organization', $group->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/create/organization/' . $group->guid . '/');
         $this->assertEquals('group_new_subgroup', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

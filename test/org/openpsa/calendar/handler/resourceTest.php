@@ -23,7 +23,7 @@ class resourceTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
 
-        $data = $this->run_handler('org.openpsa.calendar', ['resource', 'new']);
+        $data = $this->run_handler('org.openpsa.calendar', 'resource/new/');
         $this->assertEquals('new_resource', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

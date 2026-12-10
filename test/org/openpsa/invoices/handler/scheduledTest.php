@@ -29,7 +29,7 @@ class scheduledTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['scheduled']);
+        $data = $this->run_handler('org.openpsa.invoices', 'scheduled/');
         $this->assertEquals('list_scheduled', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

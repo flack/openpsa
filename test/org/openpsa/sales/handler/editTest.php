@@ -36,7 +36,7 @@ class editTest extends openpsa_testcase
 
         $salesproject = $this->create_object(org_openpsa_sales_salesproject_dba::class);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'edit', $salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/edit/' . $salesproject->guid . '/');
         $this->assertEquals('salesproject_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -46,7 +46,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.sales');
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'new']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/new/');
         $this->assertEquals('salesproject_new', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -57,11 +57,11 @@ class editTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('org.openpsa.sales');
 
         $group = $this->create_object(org_openpsa_contacts_group_dba::class);
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'new', $group->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/new/' . $group->guid . '/');
         $this->assertEquals('salesproject_new_customer', $data['handler_id']);
 
         $person = $this->create_object(org_openpsa_contacts_person_dba::class);
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'new', $person->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/new/' . $person->guid . '/');
         $this->assertEquals('salesproject_new_customer', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -88,7 +88,7 @@ class editTest extends openpsa_testcase
             'customer' => (string) $group->id
         ];
 
-        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.sales', ['salesproject', 'new']);
+        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.sales', 'salesproject/new/');
 
         $qb = org_openpsa_sales_salesproject_dba::new_query_builder();
         $qb->add_constraint('title', '=', $formdata['title']);
@@ -115,7 +115,7 @@ class editTest extends openpsa_testcase
         ]);
 
         $_GET = ['contact' => $person->id];
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'customers']);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/customers/');
         $this->assertEquals('salesproject_customers', $data['handler_id']);
 
         $groups = json_decode($data['__openpsa_testcase_response']->getContent(), true);
@@ -130,7 +130,7 @@ class editTest extends openpsa_testcase
 
         $salesproject = $this->create_object(org_openpsa_sales_salesproject_dba::class);
 
-        $data = $this->run_handler('org.openpsa.sales', ['salesproject', 'delete', $salesproject->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'salesproject/delete/' . $salesproject->guid . '/');
         $this->assertEquals('salesproject_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

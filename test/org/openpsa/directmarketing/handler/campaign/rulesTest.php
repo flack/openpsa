@@ -38,12 +38,12 @@ class rulesTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'edit_query', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/edit_query/' . $campaign->guid . '/');
         $this->assertEquals('edit_campaign_query', $data['handler_id']);
 
         $_POST = $this->get_rules();
 
-        $url = $this->run_relocate_handler('org.openpsa.directmarketing', ['campaign', 'edit_query', $campaign->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.directmarketing', 'campaign/edit_query/' . $campaign->guid . '/');
         $this->assertEquals('campaign/' . $campaign->guid . '/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -56,7 +56,7 @@ class rulesTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
         $_POST = $this->get_rules();
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'query', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/query/' . $campaign->guid . '/');
         $this->assertEquals('campaign_query', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -42,7 +42,7 @@ class uploadTest extends openpsa_testcase
         $request = new Request([], [], [], [], ['file' => new UploadedFile($img['tmp_name'], $img['name'], $img['type'])]);
 
         // Do it goes with guid ?
-        $data = $this->run_handler($node, ['__ais', 'imagepopup', 'upload', 'image', $node->guid], $request);
+        $data = $this->run_handler($node, '__ais/imagepopup/upload/image/' . $node->guid . '/', $request);
         $this->assertEquals('upload_image', $data['handler_id']);
         $attachment = $this->get_attachment($data);
 
@@ -68,7 +68,7 @@ class uploadTest extends openpsa_testcase
         $request = new Request([], [], [], [], ['file' => new UploadedFile($img['tmp_name'], $img['name'], $img['type'])]);
 
         // Do it goes without guid ?
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'imagepopup', 'upload', 'image'], $request);
+        $data = $this->run_handler('net.nehmer.static', '__ais/imagepopup/upload/image/', $request);
         $this->assertEquals('upload_image_noobject', $data['handler_id']);
         $attachment = $this->get_attachment($data);
 

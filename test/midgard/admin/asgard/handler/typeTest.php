@@ -23,7 +23,7 @@ class typeTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'midgard_snippetdir']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/midgard_snippetdir/');
         $this->assertEquals('type', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }
@@ -35,7 +35,7 @@ class typeTest extends openpsa_testcase
 
         $_GET['search'] = 'dummy';
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'midgard_snippetdir']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/midgard_snippetdir/');
         $this->assertEquals('type', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }

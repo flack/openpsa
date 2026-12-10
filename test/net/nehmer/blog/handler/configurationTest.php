@@ -30,7 +30,7 @@ class configurationTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['config']);
+        $data = $this->run_handler(self::$_topic, 'config/');
         $this->assertEquals('config', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -40,7 +40,7 @@ class configurationTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['config', 'recreate']);
+        $data = $this->run_handler(self::$_topic, 'config/recreate/');
         $this->assertEquals('config_recreate', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -31,7 +31,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['create', 'default']);
+        $data = $this->run_handler(self::$_topic, 'create/default/');
         $this->assertEquals('create', $data['handler_id']);
 
         $formdata = [
@@ -39,7 +39,7 @@ class createTest extends openpsa_testcase
             'content' => '<p>TEST</p>'
         ];
 
-        $data = $this->submit_dm_no_relocate_form('controller', $formdata, self::$_topic, ['create', 'default']);
+        $data = $this->submit_dm_no_relocate_form('controller', $formdata, self::$_topic, 'create/default/');
         $qb = midcom_db_article::new_query_builder();
         $qb->add_constraint('title', '=', $formdata['title']);
         $results = $qb->execute();

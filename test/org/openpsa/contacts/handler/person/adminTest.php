@@ -30,7 +30,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['person', 'edit', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'person/edit/' . self::$_person->guid . '/');
         $this->assertEquals('person_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -40,7 +40,7 @@ class adminTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['person', 'delete', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'person/delete/' . self::$_person->guid . '/');
         $this->assertEquals('person_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -34,21 +34,21 @@ class adminTest extends openpsa_testcase
 
     public function test_handler_subscribe()
     {
-        $data = $this->run_handler(self::$topic, ['__feeds', 'rss', 'subscribe']);
+        $data = $this->run_handler(self::$topic, '__feeds/rss/subscribe/');
         $this->assertEquals('feeds_subscribe', $data['handler_id']);
     }
 
     public function test_handler_edit()
     {
         $feed = $this->create_object(net_nemein_rss_feed_dba::class, ['node' => self::$topic->id]);
-        $data = $this->run_handler(self::$topic, ['__feeds', 'rss', 'edit', $feed->guid]);
+        $data = $this->run_handler(self::$topic, '__feeds/rss/edit/' . $feed->guid . '/');
         $this->assertEquals('feeds_edit', $data['handler_id']);
     }
 
     public function test_handler_delete()
     {
         $feed = $this->create_object(net_nemein_rss_feed_dba::class, ['node' => self::$topic->id]);
-        $data = $this->run_handler(self::$topic, ['__feeds', 'rss', 'delete', $feed->guid]);
+        $data = $this->run_handler(self::$topic, '__feeds/rss/delete/' . $feed->guid . '/');
         $this->assertEquals('feeds_delete', $data['handler_id']);
     }
 }

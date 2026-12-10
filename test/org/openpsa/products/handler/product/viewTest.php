@@ -33,7 +33,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['product', self::$_product->guid]);
+        $data = $this->run_handler('org.openpsa.products', 'product/' . self::$_product->guid . '/');
         $this->assertEquals('view_product', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -43,7 +43,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.products');
 
-        $data = $this->run_handler('org.openpsa.products', ['product', 'raw', self::$_product->guid]);
+        $data = $this->run_handler('org.openpsa.products', 'product/raw/' . self::$_product->guid . '/');
         $this->assertEquals('view_product_raw', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

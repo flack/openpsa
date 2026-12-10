@@ -31,7 +31,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
 
-        $data = $this->run_handler('org.openpsa.calendar', ['month', '2012-10-17']);
+        $data = $this->run_handler('org.openpsa.calendar', 'month/2012-10-17/');
         $this->assertEquals('calendar_view_mode_date', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -46,7 +46,7 @@ class viewTest extends openpsa_testcase
             'end' => time() + 3600,
         ];
 
-        $data = $this->run_handler('org.openpsa.calendar', ['json']);
+        $data = $this->run_handler('org.openpsa.calendar', 'json/');
         $this->assertEquals('calendar_view_json', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -60,7 +60,7 @@ class viewTest extends openpsa_testcase
             'end' => time() + 60 * 60
         ]);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'raw', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/raw/' . $event->guid . '/');
         $this->assertEquals('event_view_raw', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -74,7 +74,7 @@ class viewTest extends openpsa_testcase
             'end' => time() + 60 * 60
         ]);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/' . $event->guid . '/');
         $this->assertEquals('event_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -118,7 +118,7 @@ class viewTest extends openpsa_testcase
             'nocn@example.com' => 'nocn@example.com',
         ], org_openpsa_calendar_vcal::get_external_attendees($event));
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/' . $event->guid . '/');
         $content = $data['__openpsa_testcase_response']->getContent();
         $this->assertStringContainsString('Participants</div><div class="value">Known, <a href="mailto:jane@example.com">Jane Doe</a>, <a href="mailto:nocn@example.com">nocn@example.com</a></div>', $content);
 

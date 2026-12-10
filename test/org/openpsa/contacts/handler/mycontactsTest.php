@@ -31,7 +31,7 @@ class mycontactsTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['mycontacts']);
+        $data = $this->run_handler('org.openpsa.contacts', 'mycontacts/');
         $this->assertEquals('mycontacts', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -43,7 +43,7 @@ class mycontactsTest extends openpsa_testcase
 
         $person = $this->create_object(org_openpsa_contacts_person_dba::class);
 
-        $url = $this->run_relocate_handler('org.openpsa.contacts', ['mycontacts', 'add', $person->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.contacts', 'mycontacts/add/' . $person->guid . '/');
         $this->assertEquals('person/' . $person->guid . '/', $url);
 
         $param = unserialize(self::$_person->get_parameter('org.openpsa.contacts', 'mycontacts'));
@@ -59,10 +59,10 @@ class mycontactsTest extends openpsa_testcase
 
         $person = $this->create_object(org_openpsa_contacts_person_dba::class);
 
-        $url = $this->run_relocate_handler('org.openpsa.contacts', ['mycontacts', 'add', $person->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.contacts', 'mycontacts/add/' . $person->guid . '/');
         $this->assertEquals('person/' . $person->guid . '/', $url);
 
-        $url = $this->run_relocate_handler('org.openpsa.contacts', ['mycontacts', 'remove', $person->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.contacts', 'mycontacts/remove/' . $person->guid . '/');
         $this->assertEquals('person/' . $person->guid . '/', $url);
 
         $param = unserialize(self::$_person->get_parameter('org.openpsa.contacts', 'mycontacts'));

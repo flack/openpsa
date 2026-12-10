@@ -30,7 +30,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['edit', self::$_user->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'edit/' . self::$_user->guid . '/');
         $this->assertEquals('user_edit', $data['handler_id']);
         $this->assertEquals('person', $data['controller']->get_datamanager()->get_schema()->get('description'));
 
@@ -39,7 +39,7 @@ class editTest extends openpsa_testcase
             'lastname' => 'TEST'
         ];
 
-        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.user', ['edit', self::$_user->guid]);
+        $this->submit_dm_no_relocate_form('controller', $formdata, 'org.openpsa.user', 'edit/' . self::$_user->guid . '/');
         self::$_user->refresh();
 
         $this->assertEquals('test@test.info', self::$_user->email);

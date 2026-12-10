@@ -33,7 +33,7 @@ class workflowTest extends openpsa_testcase
             'org_openpsa_projects_workflow_action_redirect' => 'test'
         ];
 
-        $url = $this->run_relocate_handler('org.openpsa.projects', ['workflow', $task->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.projects', 'workflow/' . $task->guid . '/');
         $this->assertEquals('test', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -47,7 +47,7 @@ class workflowTest extends openpsa_testcase
         $project = $this->create_object(org_openpsa_projects_project::class);
         $task = $this->create_object(org_openpsa_projects_task_dba::class, ['project' => $project->id]);
 
-        $data = $this->run_handler('org.openpsa.projects', ['workflow', $task->guid, 'accept']);
+        $data = $this->run_handler('org.openpsa.projects', 'workflow/' . $task->guid . '/accept/');
         $this->assertEquals('workflow-action', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

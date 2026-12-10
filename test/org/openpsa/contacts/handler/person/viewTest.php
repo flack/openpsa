@@ -30,7 +30,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['person', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'person/' . self::$_person->guid . '/');
         $this->assertEquals('person_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -40,7 +40,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['person', 'memberships', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'person/memberships/' . self::$_person->guid . '/');
         $this->assertEquals('group_memberships', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

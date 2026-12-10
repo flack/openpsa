@@ -37,7 +37,7 @@ class archiveTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['archive']);
+        $data = $this->run_handler(self::$_topic, 'archive/');
         $this->assertEquals('archive-welcome', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -47,7 +47,7 @@ class archiveTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['archive', 'year', date('Y')]);
+        $data = $this->run_handler(self::$_topic, 'archive/year/' . date('Y') . '/');
         $this->assertEquals('archive-year', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -57,7 +57,7 @@ class archiveTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['archive', 'month', date('Y'), date('m')]);
+        $data = $this->run_handler(self::$_topic, 'archive/month/' . date('Y') . '/' . date('m') . '/');
         $this->assertEquals('archive-month', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -67,7 +67,7 @@ class archiveTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.blog');
 
-        $data = $this->run_handler(self::$_topic, ['archive', 'year', date('Y'), 'dummy']);
+        $data = $this->run_handler(self::$_topic, 'archive/year/' . date('Y') . '/dummy/');
         $this->assertEquals('archive-year-category', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

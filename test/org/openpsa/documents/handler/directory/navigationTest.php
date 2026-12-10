@@ -22,7 +22,7 @@ class navigationTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['directory', 'navigation']);
+        $data = $this->run_handler('org.openpsa.documents', 'directory/navigation/');
         $this->assertEquals('navigation-show', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

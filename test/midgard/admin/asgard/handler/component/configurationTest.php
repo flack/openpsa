@@ -24,7 +24,7 @@ class configurationTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'components', 'configuration', 'net.nehmer.blog']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/components/configuration/net.nehmer.blog/');
         $this->assertEquals('components_configuration', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -35,7 +35,7 @@ class configurationTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'components', 'configuration', 'edit', 'net.nehmer.blog']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/components/configuration/edit/net.nehmer.blog/');
         $this->assertEquals('components_configuration_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -48,7 +48,7 @@ class configurationTest extends openpsa_testcase
 
         $topic = $this->create_object(midcom_db_topic::class, ['component' => 'net.nehmer.blog']);
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'components', 'configuration', 'edit', 'net.nehmer.blog', $topic->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/components/configuration/edit/net.nehmer.blog/' . $topic->guid . '/');
         $this->assertEquals('components_configuration_edit_folder', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -62,7 +62,7 @@ class configurationTest extends openpsa_testcase
         $topic = $this->create_object(midcom_db_topic::class, ['component' => 'net.nehmer.blog']);
         $topic->set_parameter('net.nehmer.blog', 'index_entries', '5');
 
-        $this->submit_dm_form('controller', ['rss_count' => '10'], 'net.nehmer.static', ['__mfa', 'asgard', 'components', 'configuration', 'edit', 'net.nehmer.blog', $topic->guid]);
+        $this->submit_dm_form('controller', ['rss_count' => '10'], 'net.nehmer.static', '__mfa/asgard/components/configuration/edit/net.nehmer.blog/' . $topic->guid . '/');
 
         $topic = new midcom_db_topic($topic->guid);
         $this->assertEquals('10', $topic->get_parameter('net.nehmer.blog', 'rss_count'));

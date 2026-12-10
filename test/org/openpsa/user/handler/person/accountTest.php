@@ -34,7 +34,7 @@ class accountTest extends openpsa_testcase
 
         $person = $this->create_object(midcom_db_person::class);
 
-        $data = $this->run_handler('org.openpsa.user', ['account', 'create', $person->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'account/create/' . $person->guid . '/');
         $this->assertEquals('account_create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -44,7 +44,7 @@ class accountTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['account', 'edit', self::$_user->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'account/edit/' . self::$_user->guid . '/');
         $this->assertEquals('account_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -54,7 +54,7 @@ class accountTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['account', 'delete', self::$_user->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'account/delete/' . self::$_user->guid . '/');
         $this->assertEquals('account_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -64,7 +64,7 @@ class accountTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['account', 'welcome', self::$_user->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'account/welcome/' . self::$_user->guid . '/');
         $this->assertEquals('account_welcome', $data['handler_id']);
         $this->assertCount(1, \org_openpsa_mail_backend_unittest::$mails);
 
@@ -78,7 +78,7 @@ class accountTest extends openpsa_testcase
         midcom::get()->config->set('auth_allow_trusted', true);
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $this->run_relocate_handler('org.openpsa.user', ['account', 'su', $target->guid]);
+        $this->run_relocate_handler('org.openpsa.user', 'account/su/' . $target->guid . '/');
         $this->assertEquals($target->guid, midcom::get()->auth->user->guid);
 
         midcom::get()->auth->drop_sudo();
@@ -91,6 +91,6 @@ class accountTest extends openpsa_testcase
         $target = $this->create_user();
 
         $this->expectException(midcom_error_forbidden::class);
-        $this->run_handler('org.openpsa.user', ['account', 'su', $target->guid]);
+        $this->run_handler('org.openpsa.user', 'account/su/' . $target->guid . '/');
     }
 }

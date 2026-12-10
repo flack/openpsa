@@ -33,7 +33,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', self::$_group->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/' . self::$_group->guid . '/');
         $this->assertEquals('group_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -48,7 +48,7 @@ class viewTest extends openpsa_testcase
         $organization = $this->create_object(org_openpsa_contacts_group_dba::class, $attributes);
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', $organization->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/' . $organization->guid . '/');
         $this->assertEquals('group_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -58,7 +58,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.contacts');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['group', 'json', self::$_group->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', 'group/json/' . self::$_group->guid . '/');
         $this->assertEquals('group_view_json', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

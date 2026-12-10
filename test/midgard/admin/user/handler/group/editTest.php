@@ -30,7 +30,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'group', 'edit', self::$_group->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/group/edit/' . self::$_group->guid . '/');
         $this->assertEquals('group_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

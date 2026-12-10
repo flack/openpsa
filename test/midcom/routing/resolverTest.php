@@ -29,7 +29,7 @@ class resolverTest extends openpsa_testcase
         $request = Request::createFromGlobals();
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
-        $this->run_handler('org.openpsa.directmarketing', ['campaign', 'unsubscribe_all_future', $person->guid, 'test'], $request);
+        $this->run_handler('org.openpsa.directmarketing', 'campaign/unsubscribe_all_future/' . $person->guid . '/test/', $request);
         midcom::get()->auth->drop_sudo();
 
         $legacy_handler = function (array $args) {

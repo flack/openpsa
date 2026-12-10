@@ -30,7 +30,7 @@ class linksTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midcom.helper.imagepopup');
 
-        $url = $this->run_relocate_handler(self::$node, ['__ais', 'imagepopup', 'open', 'file', self::$node->guid]);
+        $url = $this->run_relocate_handler(self::$node, '__ais/imagepopup/open/file/' . self::$node->guid . '/');
         $this->assertEquals('__ais/imagepopup/links/file/' . self::$node->guid . '/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -40,7 +40,7 @@ class linksTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midcom.helper.imagepopup');
 
-        $url = $this->run_relocate_handler(self::$node, ['__ais', 'imagepopup', 'open', 'dummy']);
+        $url = $this->run_relocate_handler(self::$node, '__ais/imagepopup/open/dummy/');
         $this->assertEquals('__ais/imagepopup/folder/dummy/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -51,7 +51,7 @@ class linksTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midcom.helper.imagepopup');
         $this->create_user(true);
 
-        $data = $this->run_handler(self::$node, ['__ais', 'imagepopup', 'links', 'file', self::$node->guid]);
+        $data = $this->run_handler(self::$node, '__ais/imagepopup/links/file/' . self::$node->guid . '/');
         $this->assertEquals('list_links', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -62,7 +62,7 @@ class linksTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midcom.helper.imagepopup');
         $this->create_user(true);
 
-        $data = $this->run_handler(self::$node, ['__ais', 'imagepopup', 'links', 'dummy']);
+        $data = $this->run_handler(self::$node, '__ais/imagepopup/links/dummy/');
         $this->assertEquals('list_links_noobject', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -25,7 +25,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/');
         $this->assertEquals('user_list', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -44,7 +44,7 @@ class listTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('midgard.admin.user');
         $_REQUEST['midgard_admin_user_search'] = $person->lastname;
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/');
         $this->assertEquals('user_list', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -54,7 +54,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'password', 'email']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/password/email/');
         $this->assertEquals('user_password_email', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -67,7 +67,7 @@ class listTest extends openpsa_testcase
         $_POST = [
             'midgard_admin_user' => [$person->guid]
         ];
-        $url = $this->run_relocate_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'batch', 'removeaccount']);
+        $url = $this->run_relocate_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/batch/removeaccount/');
         $this->assertEquals('__mfa/asgard_midgard.admin.user/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -80,7 +80,7 @@ class listTest extends openpsa_testcase
         $_POST = [
             'midgard_admin_user' => [$person->guid]
         ];
-        $url = $this->run_relocate_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'batch', 'groupadd']);
+        $url = $this->run_relocate_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/batch/groupadd/');
         $this->assertEquals('__mfa/asgard_midgard.admin.user/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -93,7 +93,7 @@ class listTest extends openpsa_testcase
         $_POST = [
             'midgard_admin_user' => [$person->guid]
         ];
-        $url = $this->run_relocate_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'batch', 'passwords']);
+        $url = $this->run_relocate_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/batch/passwords/');
         $this->assertEquals('__mfa/asgard_midgard.admin.user/', $url);
 
         midcom::get()->auth->drop_sudo();

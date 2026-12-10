@@ -41,7 +41,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nemein.wiki');
 
-        $data = $this->run_handler(self::$_topic, ['edit', self::$_page->name]);
+        $data = $this->run_handler(self::$_topic, 'edit/' . self::$_page->name . '/');
         $this->assertEquals('edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -52,7 +52,7 @@ class editTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('net.nemein.wiki');
 
         $this->set_post_data(['change_to' => 'default']);
-        $url = $this->run_relocate_handler(self::$_topic, ['change', self::$_page->name]);
+        $url = $this->run_relocate_handler(self::$_topic, 'change/' . self::$_page->name . '/');
         $this->assertEquals('edit/' . self::$_page->name . '/', $url);
 
         midcom::get()->auth->drop_sudo();

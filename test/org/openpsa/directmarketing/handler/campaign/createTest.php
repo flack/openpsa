@@ -30,7 +30,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'create', 'default']);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/create/default/');
         $this->assertEquals('create_campaign', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -36,7 +36,7 @@ class adminTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'edit', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/edit/' . $message->guid . '/');
         $this->assertEquals('message_edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -48,7 +48,7 @@ class adminTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'copy', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/copy/' . $message->guid . '/');
         $this->assertEquals('message_copy', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -60,7 +60,7 @@ class adminTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'delete', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/delete/' . $message->guid . '/');
         $this->assertEquals('message_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

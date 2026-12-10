@@ -34,7 +34,7 @@ class listTest extends openpsa_testcase
     public function testHandler_list()
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
-        $data = $this->run_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'journalentry', 'list', time()]);
+        $data = $this->run_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/list/' . time() . '/');
         $this->assertEquals('journal_entry_list', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -43,7 +43,7 @@ class listTest extends openpsa_testcase
     public function testHandler_xml()
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
-        $data = $this->run_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'journalentry', 'xml']);
+        $data = $this->run_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/xml/');
         $this->assertEquals('journal_entry_xml', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -53,7 +53,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
-        $data = $this->run_handler('org.openpsa.contacts', ['__mfa', 'org.openpsa.relatedto', 'journalentry', self::$_object->guid]);
+        $data = $this->run_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/' . self::$_object->guid . '/');
         $this->assertEquals('journal_entry', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -34,7 +34,7 @@ class subscriberTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'list', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/list/' . self::$_person->guid . '/');
         $this->assertEquals('list_campaign_person', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -45,7 +45,7 @@ class subscriberTest extends openpsa_testcase
         $member = self::$helper->get_member(self::$_person);
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'unsubscribe', $member->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/unsubscribe/' . $member->guid . '/');
         $this->assertEquals('subscriber_unsubscribe', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -56,7 +56,7 @@ class subscriberTest extends openpsa_testcase
         self::$helper->get_member(self::$_person);
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'unsubscribe_all', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/unsubscribe_all/' . self::$_person->guid . '/');
         $this->assertEquals('subscriber_unsubscribe_all', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -67,7 +67,7 @@ class subscriberTest extends openpsa_testcase
         self::$helper->get_member(self::$_person);
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'unsubscribe_all_future', self::$_person->guid, 'test']);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/unsubscribe_all_future/' . self::$_person->guid . '/test/');
         $this->assertEquals('subscriber_unsubscribe_all_future', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -78,7 +78,7 @@ class subscriberTest extends openpsa_testcase
         $member = self::$helper->get_member(self::$_person);
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'unsubscribe', 'ajax', $member->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/unsubscribe/ajax/' . $member->guid . '/');
         $this->assertEquals('subscriber_unsubscribe_ajax', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -31,7 +31,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'group']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/group/');
         $this->assertEquals('group_list', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -41,7 +41,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'group', 'move', self::$_group->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/group/move/' . self::$_group->guid . '/');
         $this->assertEquals('group_move', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

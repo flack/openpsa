@@ -34,7 +34,7 @@ class permissionsTest extends openpsa_testcase
         $this->create_user(true);
         midcom::get()->auth->request_sudo('midgard.admin.asgard');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard', 'object', 'permissions', self::$_object->guid]);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard/object/permissions/' . self::$_object->guid . '/');
         $this->assertEquals('object_permissions', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }

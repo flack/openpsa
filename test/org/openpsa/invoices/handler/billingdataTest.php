@@ -34,7 +34,7 @@ class billingdataTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['billingdata', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'billingdata/' . self::$_person->guid . '/');
 
         $this->assertEquals($billingdata->guid, $data['controller']->get_datamanager()->get_storage()->get_value()->guid);
 
@@ -45,7 +45,7 @@ class billingdataTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['billingdata', self::$_person->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'billingdata/' . self::$_person->guid . '/');
         $this->assertInstanceOf(controller::class, $data['controller']);
 
         $object = $data['controller']->get_datamanager()->get_storage()->get_value();
@@ -60,7 +60,7 @@ class billingdataTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $data = $this->run_handler('org.openpsa.invoices', ['billingdata', 'delete', $billingdata->guid]);
+        $data = $this->run_handler('org.openpsa.invoices', 'billingdata/delete/' . $billingdata->guid . '/');
         $this->assertEquals('billing_data_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -83,21 +83,21 @@ class helpTest extends openpsa_testcase
     public function testHandler_welcome()
     {
         self::create_user(true);
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'help']);
+        $data = $this->run_handler('net.nehmer.static', '__ais/help/');
         $this->assertEquals('welcome', $data['handler_id']);
     }
 
     public function testHandler_component()
     {
         self::create_user(true);
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'help', 'net.nemein.wiki']);
+        $data = $this->run_handler('net.nehmer.static', '__ais/help/net.nemein.wiki/');
         $this->assertEquals('component', $data['handler_id']);
     }
 
     public function testHandler_help()
     {
         self::create_user(true);
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'help', 'net.nemein.wiki', 'mgdschemas']);
+        $data = $this->run_handler('net.nehmer.static', '__ais/help/net.nemein.wiki/mgdschemas/');
         $this->assertEquals('help', $data['handler_id']);
     }
 }

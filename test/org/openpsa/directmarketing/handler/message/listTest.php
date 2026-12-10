@@ -35,7 +35,7 @@ class listTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'list', 'textemail', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/list/textemail/' . $campaign->guid . '/');
         $this->assertEquals('message_list_dynamic_type', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

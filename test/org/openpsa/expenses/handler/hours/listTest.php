@@ -40,7 +40,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'project', self::$project->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/project/' . self::$project->guid . '/');
         $this->assertEquals('list_hours_project', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -50,7 +50,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.expenses');
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'task', self::$_task->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/task/' . self::$_task->guid . '/');
         $this->assertEquals('list_hours_task', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -67,7 +67,7 @@ class listTest extends openpsa_testcase
             ]
         ];
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours']);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/');
         $this->assertEquals('list_hours', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -79,7 +79,7 @@ class listTest extends openpsa_testcase
 
         $invoice = $this->create_object(org_openpsa_invoices_invoice_dba::class);
 
-        $data = $this->run_handler('org.openpsa.expenses', ['hours', 'invoice', $invoice->guid]);
+        $data = $this->run_handler('org.openpsa.expenses', 'hours/invoice/' . $invoice->guid . '/');
         $this->assertEquals('list_hours_invoice', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

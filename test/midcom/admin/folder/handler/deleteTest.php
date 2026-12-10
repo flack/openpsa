@@ -29,12 +29,12 @@ class deleteTest extends openpsa_testcase
         ];
         $topic = $this->create_object(midcom_db_topic::class, $attributes);
 
-        $data = $this->run_handler($topic, ['__ais', 'folder', 'delete']);
+        $data = $this->run_handler($topic, '__ais/folder/delete/');
         $this->assertEquals('delete', $data['handler_id']);
 
         $_POST = ['confirm-delete' => true];
 
-        $this->run_relocate_handler($topic, ['__ais', 'folder', 'delete']);
+        $this->run_relocate_handler($topic, '__ais/folder/delete/');
 
         $qb = midcom_db_topic::new_query_builder();
         $qb->add_constraint('id', '=', $topic->id);

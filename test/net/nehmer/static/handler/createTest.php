@@ -41,7 +41,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.static');
 
-        $data = $this->run_handler(self::$_topic, ['create', 'default']);
+        $data = $this->run_handler(self::$_topic, 'create/default/');
         $this->assertEquals('create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -51,7 +51,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.static');
 
-        $data = $this->run_handler(self::$_topic, ['createindex', 'default']);
+        $data = $this->run_handler(self::$_topic, 'createindex/default/');
         $this->assertEquals('createindex', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

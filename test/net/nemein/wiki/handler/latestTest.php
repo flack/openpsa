@@ -31,7 +31,7 @@ class latestTest extends openpsa_testcase
 
     public function testHandler_latest()
     {
-        $data = $this->run_handler(self::$_topic, ['latest']);
+        $data = $this->run_handler(self::$_topic, 'latest/');
         $this->assertEquals('latest', $data['handler_id']);
     }
 }

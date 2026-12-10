@@ -38,7 +38,7 @@ class reportTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'report', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/report/' . $message->guid . '/');
         $this->assertEquals('message_report', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }
@@ -49,7 +49,7 @@ class reportTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['message', 'send_status', $message->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'message/send_status/' . $message->guid . '/');
         $this->assertEquals('message_send_status', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

@@ -30,7 +30,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['view', self::$_user->guid]);
+        $data = $this->run_handler('org.openpsa.user', 'view/' . self::$_user->guid . '/');
         $this->assertEquals('user_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

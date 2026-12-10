@@ -62,7 +62,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.static');
 
-        $data = $this->run_handler(self::$_topic, ['index']);
+        $data = $this->run_handler(self::$_topic, 'index/');
         $this->assertEquals('view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -72,7 +72,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nehmer.static');
 
-        $data = $this->run_handler(self::$_topic, ['raw', 'index']);
+        $data = $this->run_handler(self::$_topic, 'raw/index/');
         $this->assertEquals('view_raw', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

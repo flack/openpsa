@@ -29,7 +29,7 @@ class adminTest extends openpsa_testcase
             'end' => time() + 60 * 60
         ]);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'edit', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/edit/' . $event->guid . '/');
         $this->assertEquals('event_edit', $data['handler_id']);
 
         $formdata = [
@@ -43,7 +43,7 @@ class adminTest extends openpsa_testcase
             ]
         ];
         $this->set_dm_formdata($data['controller'], $formdata);
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'edit', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/edit/' . $event->guid . '/');
         $event->refresh();
 
         $this->assertEquals('event_edit', $data['handler_id']);
@@ -62,7 +62,7 @@ class adminTest extends openpsa_testcase
             'end' => time() + 60 * 60
         ]);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'delete', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/delete/' . $event->guid . '/');
         $this->assertEquals('event_delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -82,7 +82,7 @@ class adminTest extends openpsa_testcase
 
         $this->set_post_data(['start' => $start]);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', 'move', $event->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/move/' . $event->guid . '/');
         $this->assertEquals('event_move', $data['handler_id']);
 
         $event->refresh();

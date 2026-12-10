@@ -41,7 +41,7 @@ class deleteTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nemein.wiki');
 
-        $url = $this->run_relocate_handler(self::$_topic, ['delete', self::$_page->name]);
+        $url = $this->run_relocate_handler(self::$_topic, 'delete/' . self::$_page->name . '/');
         $this->assertEquals('', $url);
 
         midcom::get()->auth->drop_sudo();

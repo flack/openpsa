@@ -32,7 +32,7 @@ class gotoTest extends openpsa_testcase
         $invoice = $this->create_object(org_openpsa_invoices_invoice_dba::class, ['number' => $number]);
 
         $_GET = ['query' => $number];
-        $url = $this->run_relocate_handler('org.openpsa.invoices', ['goto']);
+        $url = $this->run_relocate_handler('org.openpsa.invoices', 'goto/');
         $this->assertEquals('invoice/' . $invoice->guid . '/', $url);
 
         midcom::get()->auth->drop_sudo();
@@ -42,7 +42,7 @@ class gotoTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.invoices');
 
-        $url = $this->run_relocate_handler('org.openpsa.invoices', ['goto']);
+        $url = $this->run_relocate_handler('org.openpsa.invoices', 'goto/');
         $this->assertEquals('', $url);
 
         midcom::get()->auth->drop_sudo();

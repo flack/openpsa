@@ -35,7 +35,7 @@ class tinyurlTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('net.nemein.redirector');
 
-        $data = $this->run_handler(self::$_topic, ['create']);
+        $data = $this->run_handler(self::$_topic, 'create/');
         $this->assertEquals('create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -50,7 +50,7 @@ class tinyurlTest extends openpsa_testcase
         ];
         $tinyurl = $this->create_object(net_nemein_redirector_tinyurl_dba::class, $attributes);
 
-        $data = $this->run_handler(self::$_topic, ['edit', $tinyurl->name]);
+        $data = $this->run_handler(self::$_topic, 'edit/' . $tinyurl->name . '/');
         $this->assertEquals('edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -65,7 +65,7 @@ class tinyurlTest extends openpsa_testcase
         ];
         $tinyurl = $this->create_object(net_nemein_redirector_tinyurl_dba::class, $attributes);
 
-        $data = $this->run_handler(self::$_topic, ['delete', $tinyurl->name]);
+        $data = $this->run_handler(self::$_topic, 'delete/' . $tinyurl->name . '/');
         $this->assertEquals('delete', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

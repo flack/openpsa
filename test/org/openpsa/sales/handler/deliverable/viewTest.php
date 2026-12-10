@@ -42,7 +42,7 @@ class viewTest extends openpsa_testcase
 
         $deliverable = $this->create_object(org_openpsa_sales_salesproject_deliverable_dba::class, $deliverable_attributes);
 
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', $deliverable->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/' . $deliverable->guid . '/');
         $this->assertEquals('deliverable_view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -70,7 +70,7 @@ class viewTest extends openpsa_testcase
         $this->register_objects($deliverable->get_at_entries());
 
         $this->set_post_data([]);
-        $url = $this->run_relocate_handler('org.openpsa.sales', ['deliverable', 'run_cycle', $deliverable->guid]);
+        $url = $this->run_relocate_handler('org.openpsa.sales', 'deliverable/run_cycle/' . $deliverable->guid . '/');
         $this->assertEquals('deliverable/' . $deliverable->guid . '/', $url);
 
         $this->register_objects($deliverable->get_at_entries());

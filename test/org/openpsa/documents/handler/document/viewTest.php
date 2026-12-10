@@ -36,7 +36,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['document', 'versions', self::$_document->guid]);
+        $data = $this->run_handler('org.openpsa.documents', 'document/versions/' . self::$_document->guid . '/');
         $this->assertEquals('document-versions', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -46,7 +46,7 @@ class viewTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['document', self::$_document->guid]);
+        $data = $this->run_handler('org.openpsa.documents', 'document/' . self::$_document->guid . '/');
         $this->assertEquals('document-view', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

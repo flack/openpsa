@@ -22,7 +22,7 @@ class createTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midgard.admin.user');
 
-        $data = $this->run_handler('net.nehmer.static', ['__mfa', 'asgard_midgard.admin.user', 'create']);
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/create/');
         $this->assertEquals('user_create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

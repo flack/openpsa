@@ -30,7 +30,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.documents');
 
-        $data = $this->run_handler('org.openpsa.documents', ['edit']);
+        $data = $this->run_handler('org.openpsa.documents', 'edit/');
         $this->assertEquals('directory-edit', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

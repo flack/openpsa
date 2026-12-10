@@ -37,7 +37,7 @@ class importTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'import', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/import/' . $campaign->guid . '/');
         $this->assertEquals('import_main', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -49,7 +49,7 @@ class importTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'import', 'simpleemails', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/import/simpleemails/' . $campaign->guid . '/');
         $this->assertEquals('import_simpleemails', $data['handler_id']);
 
         $email = __FUNCTION__ . '.' . time() . '@openpsa2.org';
@@ -62,7 +62,7 @@ class importTest extends openpsa_testcase
                 'tmp_name' => null
             ]
         ];
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'import', 'simpleemails', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/import/simpleemails/' . $campaign->guid . '/');
         $this->assertArrayHasKey('import_status', $data);
         $this->assertEquals(1, $data['import_status']['subscribed_new']);
 
@@ -82,7 +82,7 @@ class importTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'import', 'csv', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/import/csv/' . $campaign->guid . '/');
         $this->assertEquals('import_csv_file_select', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }
@@ -103,7 +103,7 @@ class importTest extends openpsa_testcase
             'org_openpsa_directmarketing_import_csv_field' => ['person:email']
         ]);
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'import', 'csv2', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/import/csv2/' . $campaign->guid . '/');
         $this->assertEquals('import_csv_field_select', $data['handler_id']);
         $this->assertEquals(1, $data['import_status']['subscribed_new']);
 
@@ -123,7 +123,7 @@ class importTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'import', 'vcards', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/import/vcards/' . $campaign->guid . '/');
         $this->assertEquals('import_vcards', $data['handler_id']);
         midcom::get()->auth->drop_sudo();
     }

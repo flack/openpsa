@@ -27,7 +27,7 @@ class listTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('org.openpsa.user');
 
-        $data = $this->run_handler('org.openpsa.user', ['groups']);
+        $data = $this->run_handler('org.openpsa.user', 'groups/');
         $this->assertEquals('group_list', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

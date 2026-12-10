@@ -34,7 +34,7 @@ class searchTest extends openpsa_testcase
 
     public function testHandler_searchform_advanced()
     {
-        $data = $this->run_handler(self::$_topic, ['advanced']);
+        $data = $this->run_handler(self::$_topic, 'advanced/');
         $this->assertEquals('advanced', $data['handler_id']);
     }
 
@@ -42,7 +42,7 @@ class searchTest extends openpsa_testcase
     public function testHandler_result($options)
     {
         $_GET = $options;
-        $data = $this->run_handler(self::$_topic, ['result']);
+        $data = $this->run_handler(self::$_topic, 'result/');
 
         $this->assertEquals('result', $data['handler_id']);
     }
@@ -69,7 +69,7 @@ class searchTest extends openpsa_testcase
 
     public function testHandler_opensearchdescription()
     {
-        $data = $this->run_handler(self::$_topic, ['opensearch.xml']);
+        $data = $this->run_handler(self::$_topic, 'opensearch.xml/');
         $this->assertEquals('opensearch_description', $data['handler_id']);
     }
 }

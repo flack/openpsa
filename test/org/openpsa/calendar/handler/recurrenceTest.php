@@ -72,7 +72,7 @@ class recurrenceTest extends openpsa_testcase
             'start' => $from,
             'end' => $to
         ];
-        $data = $this->run_handler('org.openpsa.calendar', ['json']);
+        $data = $this->run_handler('org.openpsa.calendar', 'json/');
         $this->assertEquals('calendar_view_json', $data['handler_id']);
 
         // Generated on request, and only up to the end of the range
@@ -95,11 +95,11 @@ class recurrenceTest extends openpsa_testcase
         $master = $this->create_series();
         $occurrence = $this->get_occurrences($master, $master->start + 1, $master->start + 8 * 86400)[0];
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', $master->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/' . $master->guid . '/');
         $this->assertEquals('event_view', $data['handler_id']);
         $this->assertEquals(['summary' => 'Every week', 'series_url' => null], $data['recurrence']);
 
-        $data = $this->run_handler('org.openpsa.calendar', ['event', $occurrence->guid]);
+        $data = $this->run_handler('org.openpsa.calendar', 'event/' . $occurrence->guid . '/');
         $this->assertEquals('Every week', $data['recurrence']['summary']);
         $this->assertStringContainsString($master->guid, $data['recurrence']['series_url']);
 
@@ -119,7 +119,7 @@ class recurrenceTest extends openpsa_testcase
             foreach (['edit', 'move', 'delete'] as $action) {
                 $this->set_post_data(['start' => $event->start + 3600]);
                 try {
-                    $this->run_handler('org.openpsa.calendar', ['event', $action, $event->guid]);
+                    $this->run_handler('org.openpsa.calendar', 'event/' . $action . '/' . $event->guid . '/');
                     $this->fail($action . ' should be refused');
                 } catch (midcom_error $e) {
                     $this->assertEquals(403, $e->getCode());
@@ -139,7 +139,7 @@ class recurrenceTest extends openpsa_testcase
         $date = strtotime('+26 weeks', $master->start);
         $this->assertCount(0, $this->get_occurrences($master, $date - 86400, $date + 86400));
 
-        $data = $this->run_handler('org.openpsa.mypage', ['weekreview', date('Y-m-d', $date)]);
+        $data = $this->run_handler('org.openpsa.mypage', 'weekreview/' . date('Y-m-d', $date) . '/');
         $this->assertEquals('weekreview', $data['handler_id']);
         $this->assertCount(1, $this->get_occurrences($master, $date - 86400, $date + 86400));
     }

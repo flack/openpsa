@@ -45,7 +45,7 @@ class listTest extends openpsa_testcase
         ]);
 
         midcom::get()->auth->request_sudo('org.openpsa.sales');
-        $data = $this->run_handler('org.openpsa.sales', ['deliverable', 'list', 'product', $product->guid]);
+        $data = $this->run_handler('org.openpsa.sales', 'deliverable/list/product/' . $product->guid . '/');
         midcom::get()->auth->drop_sudo();
         $this->assertEquals('deliverable_list_product', $data['handler_id']);
 

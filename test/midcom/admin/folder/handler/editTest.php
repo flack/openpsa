@@ -22,7 +22,7 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midcom.admin.folder');
 
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'folder', 'create']);
+        $data = $this->run_handler('net.nehmer.static', '__ais/folder/create/');
         $this->assertEquals('create', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -32,13 +32,13 @@ class editTest extends openpsa_testcase
     {
         midcom::get()->auth->request_sudo('midcom.admin.folder');
 
-        $data = $this->run_handler('net.nehmer.static', ['__ais', 'folder', 'edit']);
+        $data = $this->run_handler('net.nehmer.static', '__ais/folder/edit/');
         $this->assertEquals('edit', $data['handler_id']);
 
         $url = $this->submit_dm_dialog([
             'name' => uniqid(),
             'title' => 'test'
-        ], 'net.nehmer.static', ['__ais', 'folder', 'edit']);
+        ], 'net.nehmer.static', '__ais/folder/edit/');
         $this->assertEquals('', $url);
 
         midcom::get()->auth->drop_sudo();

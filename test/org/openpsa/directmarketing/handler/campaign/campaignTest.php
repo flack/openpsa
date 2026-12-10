@@ -34,7 +34,7 @@ class campaignTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/' . $campaign->guid . '/');
         $this->assertEquals('view_campaign', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();
@@ -47,7 +47,7 @@ class campaignTest extends openpsa_testcase
 
         midcom::get()->auth->request_sudo('org.openpsa.directmarketing');
 
-        $data = $this->run_handler('org.openpsa.directmarketing', ['campaign', 'members', $campaign->guid]);
+        $data = $this->run_handler('org.openpsa.directmarketing', 'campaign/members/' . $campaign->guid . '/');
         $this->assertEquals('campaign_list_members', $data['handler_id']);
 
         midcom::get()->auth->drop_sudo();

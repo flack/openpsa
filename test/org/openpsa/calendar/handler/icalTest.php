@@ -85,7 +85,7 @@ END:VCALENDAR\r\n
         $user->firstname = 'Firstname';
         $user->lastname = 'Lastname';
 
-        $data = $this->run_handler('org.openpsa.calendar', ['ical', 'events', $account->get_username()]);
+        $data = $this->run_handler('org.openpsa.calendar', 'ical/events/' . $account->get_username() . '/');
         $this->assertEquals('ical_user_feed', $data['handler_id']);
         $content = $data['__openpsa_testcase_response']->getContent();
 
@@ -106,7 +106,7 @@ END:VCALENDAR\r\n
         $request = new Request(content: $data);
         $request->setMethod('PUT');
 
-        $data = $this->run_handler('org.openpsa.calendar', ['ical', 'events', $account->get_username()], $request);
+        $data = $this->run_handler('org.openpsa.calendar', 'ical/events/' . $account->get_username() . '/', $request);
         $this->assertEquals('ical_user_feed', $data['handler_id']);
         $content = $data['__openpsa_testcase_response']->getContent();
 
@@ -143,7 +143,7 @@ END:VCALENDAR\r\n
 
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
 
-        $data = $this->run_handler('org.openpsa.calendar', ['ical', 'busy', $account->get_username()]);
+        $data = $this->run_handler('org.openpsa.calendar', 'ical/busy/' . $account->get_username() . '/');
         $this->assertEquals('ical_user_busy', $data['handler_id']);
         $content = $data['__openpsa_testcase_response']->getContent();
 
@@ -168,7 +168,7 @@ END:VCALENDAR\r\n
         $request->setMethod('PUT');
 
         midcom::get()->auth->request_sudo('org.openpsa.calendar');
-        $data = $this->run_handler('org.openpsa.calendar', ['ical', 'events', $account->get_username()], $request);
+        $data = $this->run_handler('org.openpsa.calendar', 'ical/events/' . $account->get_username() . '/', $request);
         $content = $data['__openpsa_testcase_response']->getContent();
 
         $qb = org_openpsa_calendar_event_dba::new_query_builder();
@@ -190,7 +190,7 @@ END:VCALENDAR\r\n
         // The busy feed has the occurrences as separate events, without details
         $master->title = 'Secret Title';
         $this->assertTrue($master->update());
-        $data = $this->run_handler('org.openpsa.calendar', ['ical', 'busy', $account->get_username()]);
+        $data = $this->run_handler('org.openpsa.calendar', 'ical/busy/' . $account->get_username() . '/');
         $content = $data['__openpsa_testcase_response']->getContent();
         $this->assertEquals(3, substr_count($content, 'BEGIN:VEVENT'));
         $this->assertStringNotContainsString('RRULE', $content);
