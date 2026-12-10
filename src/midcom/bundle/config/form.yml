@@ -49,9 +49,10 @@ services:
         class: Symfony\Component\Form\ChoiceList\Factory\PropertyAccessDecorator
         arguments: ['@form.choice_list_factory.default', '@form.property_accessor']
 
+    # No CachingFactoryDecorator: it caches choice list views by spl_object_id() of
+    # uncached lists, so a later list reusing a freed id gets another field's view
     form.choice_list_factory:
-        class: Symfony\Component\Form\ChoiceList\Factory\CachingFactoryDecorator
-        arguments: ['@form.choice_list_factory.property_access']
+        alias: form.choice_list_factory.property_access
 
     form.type.form:
         class: Symfony\Component\Form\Extension\Core\Type\FormType
