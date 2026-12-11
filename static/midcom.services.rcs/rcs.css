@@ -115,3 +115,20 @@ dl.midcom_services_rcs_diff tbody tr:hover
 {
     background-color: rgba(255, 255, 150, 0.3);
 }
+
+table.rcs_history thead th
+{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #fff;
+}
+
+div.rcs_history_actions
+{
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background-color: #fff;
+    padding: .5em 0;
+}

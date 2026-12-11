@@ -3,10 +3,11 @@ echo "<h1>{$data['view_title']}</h1>\n";
 
 if ($history = $data['history']->all()) {
     midcom::get()->head->add_jsfile(MIDCOM_STATIC_URL . '/midcom.services.rcs/rcs.js');
+    midcom::get()->head->add_stylesheet(MIDCOM_STATIC_URL . '/midcom.services.rcs/rcs.css');
     $guid = $data['guid'];
     ?>
     <form name="midcom_admin_rcs_history" action="" >
-        <table>
+        <table class="rcs_history">
             <thead>
                 <tr>
                     <th colspan="2"></th>
@@ -44,7 +45,9 @@ if ($history = $data['history']->all()) {
     } ?>
             </tbody>
         </table>
-        <input type="submit" name="f_compare" value="<?php echo $data['l10n']->get('show differences'); ?>" />
+        <div class="rcs_history_actions">
+            <input type="submit" name="f_compare" value="<?php echo $data['l10n']->get('show differences'); ?>" />
+        </div>
     </form>
     <script>
     init_controls('[name="midcom_admin_rcs_history"]');

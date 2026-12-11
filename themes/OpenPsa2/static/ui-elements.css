@@ -618,6 +618,17 @@ a.sort img
     border: 0;
 }
 
+/* RCS history */
+#content-text table.rcs_history thead th
+{
+    top: -1em;
+}
+
+#content-text div.rcs_history_actions
+{
+    bottom: -1em;
+}
+
 /* Message report table */
 table.link_statistics td.numeric
 {
