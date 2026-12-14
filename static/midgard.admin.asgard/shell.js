@@ -44,11 +44,15 @@ $(window).on('load', function() {
         detached_url = null,
         detached_doc = null,
         detached_poll = null,
-        run_button = form.find('.form_toolbar [type="submit"]');
+        run_button = form.find('.form_toolbar [type="submit"]'),
+        running = false,
+        running_doc = null;
 
     function update_buttons() {
         var editor_empty = editor.getValue().trim() === '';
-        run_button.prop('disabled', editor_empty);
+        run_button
+            .prop('disabled', editor_empty || running)
+            .toggleClass('running', running);
         if (storage_available) {
             $('#save-script').toggleClass('disabled', editor_empty);
             $('#clear-script').toggleClass('disabled', editor_empty && !window.localStorage.getItem('saved-script'));
@@ -163,6 +167,9 @@ $(window).on('load', function() {
             }
             try {
                 var doc = detached.document;
+                if (running && doc !== running_doc && doc.URL !== 'about:blank' && doc.readyState === 'complete') {
+                    set_running(false);
+                }
                 // Only re-read while output is still streaming in, or when a new page has been loaded
                 if (doc.URL !== 'about:blank' && (doc !== detached_doc || doc.readyState !== 'complete')) {
                     detached_html = doc.documentElement.outerHTML;
@@ -176,6 +183,15 @@ $(window).on('load', function() {
         detached.focus();
     });
 
+    function set_running(state) {
+        running = state;
+        update_buttons();
+    }
+
+    $('#shell-runner').on('load', function() {
+        set_running(false);
+    });
+
     function reattach(html) {
         if (html) {
             document.getElementById('shell-runner').srcdoc = '<!DOCTYPE html>' + html;
@@ -185,6 +201,10 @@ $(window).on('load', function() {
             detached_url = null;
         }
         window.clearInterval(detached_poll);
+        if (detached) {
+            // the popup got closed, so we can't tell when its run finishes
+            set_running(false);
+        }
         detached = null;
         detached_html = null;
         detached_doc = null;
@@ -196,7 +216,16 @@ $(window).on('load', function() {
         .attr('target', 'shell-runner')
         .attr('action', form.attr('action') + '?ajax')
         .on('submit', function() {
+            // Disable only after the submission has been set up, since disabled buttons are not sent with the form
+            window.setTimeout(function() {
+                set_running(true);
+            }, 0);
             if (detached && !detached.closed) {
+                try {
+                    running_doc = detached.document;
+                } catch (e) {
+                    running_doc = null;
+                }
                 detached.focus();
                 return;
             }

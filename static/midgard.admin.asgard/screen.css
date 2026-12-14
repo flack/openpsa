@@ -524,6 +524,11 @@ p
     cursor: default;
 }
 
+#content form.datamanager2 div.form_toolbar > .running:disabled
+{
+    cursor: wait;
+}
+
 #content form.datamanager2 div.mce-tinymce
 {
     display: inline-block;
