@@ -7,6 +7,7 @@
  */
 
 use midcom\bundle\dependencyInjection\cachePass;
+use midgard\portable\api\error\exception as mgd_exception;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -74,6 +75,22 @@ class midcom_config_test
         }
 
         $this->check_rcs();
+        $this->check_default_admin();
+    }
+
+    private function check_default_admin()
+    {
+        try {
+            $user = new midgard_user([
+                'login' => 'admin',
+                'authtype' => midcom::get()->config->get('auth_type'),
+            ]);
+        } catch (mgd_exception) {
+            return;
+        }
+        if (midcom_connection::verify_password('password', $user->password)) {
+            $this->add('Default admin account', self::WARNING, 'The default user "admin" with password "password" exists. You should change the password or delete the account.');
+        }
     }
 
     private function check_rcs()
