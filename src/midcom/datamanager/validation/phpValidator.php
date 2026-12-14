@@ -25,27 +25,32 @@ class phpValidator extends ConstraintValidator
 
     public static function lint(string $input) : ?string
     {
-        $return_status = 0;
-        $parse_results = [];
-
-        // Not all shells seem to support disabling escape characters, so
-        // enable them everywhere with -e and mask them instead
-        $input = str_replace(
-            ['\a', '\b', '\c', '\e', '\f', '\n', '\r', '\t', '\v', '\\\\'],
-            [ '\\\a', '\\\b', '\\\c', '\\\e', '\\\f', '\\\n', '\\\r', '\\\t', '\\\v', '\\\\\\\\'],
-            $input
-        );
-        exec(sprintf('echo -e %s | php -l', escapeshellarg($input)) . " 2>&1", $parse_results, $return_status);
-        debug_print_r("php -l returned:", $parse_results);
+        // Pass the code via stdin without a shell, so that backslashes
+        // (e.g. in namespaces) arrive unmodified
+        $process = proc_open(['php', '-l'], [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['redirect', 1]
+        ], $pipes);
+        if (!is_resource($process)) {
+            debug_add('Could not start php -l', MIDCOM_LOG_WARN);
+            return null;
+        }
+        fwrite($pipes[0], $input);
+        fclose($pipes[0]);
+        $output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        $return_status = proc_close($process);
+        debug_add("php -l returned: " . $output);
 
         if ($return_status !== 0) {
-            $parse_result = array_pop($parse_results);
-            if (str_contains($parse_result, 'No syntax errors detected in ')) {
+            if (str_contains($output, 'No syntax errors detected in ')) {
                 // We have an error, but it's most likely a false positive, e.g. a PHP startup error
                 return null;
             }
-            $parse_result = array_pop($parse_results);
-            $line = preg_replace('/^.+?on line (\d+).*?$/s', '\1', $parse_result);
+            // Depending on display_errors/log_errors, the message can appear once or twice,
+            // with or without blank lines, so don't rely on its position in the output
+            $line = preg_match('/ on line (\d+)/', $output, $matches) ? $matches[1] : '?';
             $l10n = midcom::get()->i18n->get_l10n('midcom.datamanager');
 
             return sprintf($l10n->get('type php: parse error in line %s'), $line);
