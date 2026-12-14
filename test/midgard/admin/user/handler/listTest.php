@@ -63,7 +63,7 @@ class listTest extends openpsa_testcase
         $this->assertTrue($account->save());
 
         $users = [];
-        foreach (['-no-person' => '', '-deleted-person' => 'f6b665f1984503790ed91f39b11b5392'] as $suffix => $person_guid) {
+        foreach (['-no-person' => '', '-deleted-person' => bin2hex(random_bytes(16))] as $suffix => $person_guid) {
             $user = new midgard_user;
             $user->login = $prefix . $suffix;
             $user->authtype = midcom::get()->config->get('auth_type');
