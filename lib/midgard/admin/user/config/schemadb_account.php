@@ -47,9 +47,9 @@ return [
                     'require_password' => !midcom::get()->auth->admin
                  ]
             ],
-            'person' => [
+            'account' => [
                 // NEEDED FOR VALIDATION
-                'title'    => 'person',
+                'title'    => 'account',
                 'storage'  => null,
                 'type'     => 'text',
                 'widget'   => 'hidden',

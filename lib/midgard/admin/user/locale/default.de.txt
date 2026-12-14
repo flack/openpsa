@@ -10,6 +10,10 @@ Benutzer-Verwaltung
 Ihr Passwort wurde geändert. Ihr neues Passwort lautet __PASSWORD__
 ---STRINGEND
 
+---STRING account %s has no person
+Benutzerkonto %s hat keine Person
+---STRINGEND
+
 ---STRING add to group
 Zu Gruppe hinzufügen
 ---STRINGEND

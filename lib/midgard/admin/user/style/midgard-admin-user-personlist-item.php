@@ -15,9 +15,13 @@ use Doctrine\ORM\Query\Expr\Join;
         if ($field == 'username') {
             $account = new midcom_core_account($data['person']);
             $value = $account->get_username();
-        } else {
-            $value = $data['person']->$field;
+            if ($value && $data['allow_manage_accounts'] && $data['person']->can_do('midgard:update')) {
+                $value = '<a href="' . $data['router']->generate('user_edit_account', ['guid' => $account->get_guid()]) . '">' . $value . '</a>';
+            }
+            echo "<td>{$value}</td>\n";
+            continue;
         }
+        $value = $data['person']->$field;
         if ($linked < 2 && $data['person']->can_do('midgard:update')) {
             if (!$value) {
                 $value = '&lt;' . $data['l10n']->get($field) . '&gt;';

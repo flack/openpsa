@@ -6,6 +6,7 @@
  * @license http://www.gnu.org/licenses/lgpl.html GNU Lesser General Public License
  */
 
+use Doctrine\ORM\Query\Expr\Join;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ParameterBag;
 
@@ -17,6 +18,11 @@ class midgard_admin_user_handler_list extends midcom_baseclasses_components_hand
     use midgard_admin_asgard_handler;
 
     private array $_persons = [];
+
+    /**
+     * @var midgard_user[]
+     */
+    private array $orphaned_accounts = [];
 
     public function _on_initialize()
     {
@@ -47,13 +53,14 @@ class midgard_admin_user_handler_list extends midcom_baseclasses_components_hand
         // See what fields we want to use in the search
         $data['search_fields'] = $this->_config->get_array('search_fields');
         $data['list_fields'] = $this->_config->get_array('list_fields');
+        $data['allow_manage_accounts'] = $this->_config->get('allow_manage_accounts');
 
         $this->_list_persons($request->query);
 
         // Used in select
         $data['groups_for_select'] = [];
 
-        if (!empty($this->_persons)) {
+        if (!empty($this->_persons) || !empty($this->orphaned_accounts)) {
             $this->list_groups_for_select(0, $data, 0);
             $this->add_stylesheet(MIDCOM_STATIC_URL . '/midgard.admin.asgard/tablewidget.css');
         }
@@ -83,11 +90,31 @@ class midgard_admin_user_handler_list extends midcom_baseclasses_components_hand
             $qb->end_group();
 
             $this->_persons = $qb->execute();
+            $this->orphaned_accounts = $this->find_orphaned('login', 'LIKE', "{$search}%");
         }
         // List all persons if there are less than N of them
         elseif ($qb->count_unchecked() < $this->_config->get('list_without_search')) {
             $this->_persons = $qb->execute();
         }
+    }
+
+    /**
+     * Returns the accounts (with the configured auth type) matching the constraint
+     * whose person is empty or doesn't exist
+     *
+     * @return midgard_user[] Ordered by login
+     */
+    private function find_orphaned(string $field, string $operator, $value) : array
+    {
+        $qb = new midgard_query_builder('midgard_user');
+        $qb->add_constraint($field, $operator, $value);
+        $qb->add_constraint('authtype', '=', midcom::get()->config->get('auth_type'));
+        $qb->add_order('login');
+        $qb->get_doctrine()
+            ->leftJoin('midgard_person', 'p', Join::WITH, 'p.guid = c.person')
+            ->andWhere('p.id IS NULL');
+
+        return $qb->execute();
     }
 
     /**
@@ -117,11 +144,17 @@ class midgard_admin_user_handler_list extends midcom_baseclasses_components_hand
     public function _show_list(string $handler_id, array &$data)
     {
         $data['persons'] = $this->_persons;
+        $data['orphaned_accounts'] = $this->orphaned_accounts;
         midcom_show_style('midgard-admin-user-personlist-header');
 
         foreach ($data['persons'] as $person) {
             $data['person'] = $person;
             midcom_show_style('midgard-admin-user-personlist-item');
+        }
+
+        foreach ($data['orphaned_accounts'] as $account) {
+            $data['account'] = $account;
+            midcom_show_style('midgard-admin-user-personlist-orphaned-item');
         }
 
         midcom_show_style('midgard-admin-user-personlist-footer');
@@ -133,24 +166,41 @@ class midgard_admin_user_handler_list extends midcom_baseclasses_components_hand
         if ($request->query->count() > 0) {
             $relocate_url .= '?' . $request->getQueryString();
         }
-        if (empty($request->request->all('midgard_admin_user'))) {
+        $person_guids = $request->request->all('midgard_admin_user');
+        $account_guids = $request->request->all('midgard_admin_user_orphaned');
+        if (empty($person_guids) && empty($account_guids)) {
             midcom::get()->uimessages->add($this->_l10n->get($this->_component), $this->_l10n->get('empty selection'));
             return new midcom_response_relocate($relocate_url);
         }
 
-        $method = '_batch_' . $action;
+        $targets = [];
+        if (!empty($person_guids)) {
+            $qb = midcom_db_person::new_query_builder();
+            $qb->add_constraint('guid', 'IN', $person_guids);
+            $targets = $qb->execute();
+        }
+        if (!empty($account_guids)) {
+            midcom::get()->auth->require_admin_user();
+            $targets = array_merge($targets, $this->find_orphaned('guid', 'IN', $account_guids));
+        }
 
-        $qb = midcom_db_person::new_query_builder();
-        $qb->add_constraint('guid', 'IN', $request->request->all('midgard_admin_user'));
-        $this->_persons = $qb->execute();
-        foreach ($this->_persons as $person) {
-            $this->$method($request, $person);
+        $method = '_batch_' . $action;
+        foreach ($targets as $target) {
+            $this->$method($request, $target);
         }
         return new midcom_response_relocate($relocate_url);
     }
 
-    private function _batch_groupadd(Request $request, midcom_db_person $person)
+    /**
+     * @param midcom_db_person|midgard_user $target Person, or account without person
+     */
+    private function _batch_groupadd(Request $request, midcom_db_person|midgard_user $target)
     {
+        if ($target instanceof midgard_user) {
+            midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('account %s has no person'), $target->login), 'error');
+            return;
+        }
+        $person = $target;
         if ($request->request->has('midgard_admin_user_group')) {
             $member = new midcom_db_member();
             $member->uid = $person->id;
@@ -161,23 +211,39 @@ class midgard_admin_user_handler_list extends midcom_baseclasses_components_hand
         }
     }
 
-    private function _batch_removeaccount(Request $request, midcom_db_person $person)
+    /**
+     * @param midcom_db_person|midgard_user $target Person, or account without person
+     */
+    private function _batch_removeaccount(Request $request, midcom_db_person|midgard_user $target)
     {
         if (!$this->_config->get('allow_manage_accounts')) {
             return;
         }
-        $account = new midcom_core_account($person);
-        $person->set_parameter($this->_component, 'username', $account->get_username());
+        $account = new midcom_core_account($target);
+        if ($target instanceof midcom_db_person) {
+            $target->set_parameter($this->_component, 'username', $account->get_username());
+            $label = $target->name;
+        } else {
+            $label = $target->login;
+        }
         if ($account->delete()) {
-            midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('user account revoked for %s'), $person->name));
+            midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('user account revoked for %s'), $label));
         }
     }
 
     /**
      * Internal helper for processing the batch change of passwords
+     *
+     * @param midcom_db_person|midgard_user $target Person, or account without person
      */
-    private function _batch_passwords(Request $request, midcom_db_person $person)
+    private function _batch_passwords(Request $request, midcom_db_person|midgard_user $target)
     {
+        if ($target instanceof midgard_user) {
+            midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('no email address defined for %s'), $target->login), 'error');
+            return;
+        }
+        $person = $target;
+
         // Set the mail common parts
         $mail = new org_openpsa_mail();
         $mail->from = $this->_config->get('message_sender');

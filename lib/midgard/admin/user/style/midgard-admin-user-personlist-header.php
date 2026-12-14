@@ -16,7 +16,7 @@
 </form>
 
 <?php
-if (!empty($data['persons'])) {
+if (!empty($data['persons']) || !empty($data['orphaned_accounts'])) {
     $action_uri = $data['router']->generate('user_list');
     if (isset($data['search'])) {
         $action_uri .= "?midgard_admin_user_search=" . $data['search'];

@@ -25,20 +25,20 @@ class midgard_admin_user_handler_user_edit extends midcom_baseclasses_components
                 MIDCOM_TOOLBAR_GLYPHICON => 'sliders',
             ]);
             $account = new midcom_core_account($person);
-            if ($account->get_username() !== '') {
+            if ($account_guid = $account->get_guid()) {
                 $data['asgard_toolbar']->add_item([
-                    MIDCOM_TOOLBAR_URL => $this->router->generate('user_edit_account', ['guid' => $person->guid]),
+                    MIDCOM_TOOLBAR_URL => $this->router->generate('user_edit_account', ['guid' => $account_guid]),
                     MIDCOM_TOOLBAR_LABEL => $this->_l10n->get('edit account'),
                     MIDCOM_TOOLBAR_GLYPHICON => 'user',
                 ]);
                 $data['asgard_toolbar']->add_item([
-                    MIDCOM_TOOLBAR_URL => $this->router->generate('user_delete_account', ['guid' => $person->guid]),
+                    MIDCOM_TOOLBAR_URL => $this->router->generate('user_delete_account', ['guid' => $account_guid]),
                     MIDCOM_TOOLBAR_LABEL => $this->_l10n->get('delete account'),
                     MIDCOM_TOOLBAR_GLYPHICON => 'trash',
                 ]);
             } else {
                 $data['asgard_toolbar']->add_item([
-                    MIDCOM_TOOLBAR_URL => $this->router->generate('user_edit_account', ['guid' => $person->guid]),
+                    MIDCOM_TOOLBAR_URL => $this->router->generate('user_create_account', ['guid' => $person->guid]),
                     MIDCOM_TOOLBAR_LABEL => $this->_l10n->get('create account'),
                     MIDCOM_TOOLBAR_GLYPHICON => 'user-o',
                 ]);

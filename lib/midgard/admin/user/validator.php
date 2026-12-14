@@ -16,7 +16,7 @@ class midgard_admin_user_validator
     /**
      * Test if username is available.
      *
-     * If the formdata contains a person GUID, it is ignored during the search
+     * If the formdata contains an account GUID, the corresponding account is ignored during the search
      *
      * @param array $fields The form's data
      * @return mixed True on success, array of error messages otherwise
@@ -27,8 +27,8 @@ class midgard_admin_user_validator
             $mc = new midgard_collector('midgard_user', 'login', $fields["username"]);
             $mc->set_key_property('person');
             $mc->add_constraint('authtype', '=', midcom::get()->config->get('auth_type'));
-            if (isset($fields['person'])) {
-                $mc->add_constraint('person', '<>', $fields['person']);
+            if (!empty($fields['account'])) {
+                $mc->add_constraint('guid', '<>', $fields['account']);
             }
             if ($mc->count()) {
                 return [

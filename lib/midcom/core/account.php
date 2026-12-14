@@ -34,17 +34,43 @@ class midcom_core_account
     private string $_old_username;
 
     /**
-     * @param object $person midgard_person, midcom_db_person or similar
+     * @param object $object midgard_person, midcom_db_person or similar, or midgard_user
      */
-    public function __construct(object $person)
+    public function __construct(object $object)
     {
-        $this->_person = $person;
-        $this->_user = $this->_get_user();
+        if ($object instanceof midgard_user) {
+            $this->_user = $object;
+            $this->_person = $this->_get_person();
+        } else {
+            $this->_person = $object;
+            $this->_user = $this->_get_user();
+        }
+    }
+
+    private function _get_person() : ?midcom_db_person
+    {
+        if ($this->_user->person) {
+            try {
+                return new midcom_db_person($this->_user->person);
+            } catch (midcom_error) {
+                // person doesn't exist (anymore)
+            }
+        }
+        return null;
+    }
+
+    private function require(string $privilege)
+    {
+        if ($this->_person) {
+            midcom::get()->auth->require_do($privilege, $this->_person);
+        } else {
+            midcom::get()->auth->require_admin_user();
+        }
     }
 
     public function save() : bool
     {
-        midcom::get()->auth->require_do('midgard:update', $this->_person);
+        $this->require('midgard:update');
         if (!$this->_user->guid) {
             return $this->_create_user();
         }
@@ -57,20 +83,22 @@ class midcom_core_account
      * This will cleanup all information associated with
      * the user that is managed by the core (like privilege records).
      *
-     * This call requires the delete privilege on the person object, this is enforced using
-     * require_do.
+     * This call requires the delete privilege on the person object (or admin privileges
+     * for accounts without person), this is enforced using require_do.
      */
     public function delete() : bool
     {
-        midcom::get()->auth->require_do('midgard:delete', $this->_person);
+        $this->require('midgard:delete');
         if (!$this->_user->delete()) {
             return false;
         }
-        $user = new midcom_core_user($this->_person);
+        if (!$this->_user->person) {
+            return true;
+        }
 
         // Delete all ACL records which have the user as assignee
         $qb = new midgard_query_builder('midcom_core_privilege_db');
-        $qb->add_constraint('assignee', '=', $user->id);
+        $qb->add_constraint('assignee', '=', 'user:' . $this->_user->person);
         foreach ($qb->execute() as $entry) {
             debug_add("Deleting privilege {$entry->privilegename} on {$entry->objectguid}");
             $entry->purge();
@@ -101,6 +129,19 @@ class midcom_core_account
     public function set_usertype(int $type)
     {
         $this->_user->usertype = $type;
+    }
+
+    /**
+     * @return midcom_db_person|midgard_person|null
+     */
+    public function get_person() : ?object
+    {
+        return $this->_person;
+    }
+
+    public function get_guid() : string
+    {
+        return $this->_user->guid;
     }
 
     public function get_password() : string
@@ -187,7 +228,8 @@ class midcom_core_account
             return false;
         }
 
-        if (   !empty($this->_old_username)
+        if (   $this->_person
+            && !empty($this->_old_username)
             && $this->_old_username !== $new_username) {
             $history = @unserialize($this->_person->get_parameter('midcom', 'username_history')) ?: [];
             $history[time()] = ['old' => $this->_old_username, 'new' => $new_username];

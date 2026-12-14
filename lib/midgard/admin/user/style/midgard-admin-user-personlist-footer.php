@@ -1,5 +1,5 @@
 <?php
-if (!empty($data['persons'])) {
+if (!empty($data['persons']) || !empty($data['orphaned_accounts'])) {
     ?>
         </tbody>
         <tfoot>
@@ -19,7 +19,7 @@ if (!empty($data['persons'])) {
                     <select id="midgard_admin_user_action" name="midgard_admin_user_action">
                         <option value=""><?php echo $data['l10n']->get('choose action'); ?></option>
                         <?php
-                        if ($data['config']->get('allow_manage_accounts')) {
+                        if ($data['allow_manage_accounts']) {
                             ?>
                             <option value="removeaccount"><?php echo $data['l10n']->get('remove account'); ?></option>
                             <?php

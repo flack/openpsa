@@ -25,6 +25,11 @@ user_edit_account:
     defaults: { _controller: 'midgard_admin_user_handler_user_account::edit' }
     requirements: { guid: '[0-9a-f]{21,80}' }
 
+user_create_account:
+    path: /account/create/{guid}/
+    defaults: { _controller: 'midgard_admin_user_handler_user_account::create' }
+    requirements: { guid: '[0-9a-f]{21,80}' }
+
 user_delete_account:
     path: /account/delete/{guid}/
     defaults: { _controller: 'midgard_admin_user_handler_user_account::delete' }

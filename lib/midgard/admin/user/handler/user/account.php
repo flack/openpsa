@@ -19,7 +19,7 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
 {
     use midgard_admin_asgard_handler;
 
-    private midcom_db_person $person;
+    private ?midcom_db_person $person = null;
 
     private midcom_core_account $account;
 
@@ -30,16 +30,84 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
         }
     }
 
-    public function _handler_edit(Request $request, string $handler_id, string $guid, array &$data)
+    private function load_person(string $guid)
     {
         $this->person = new midcom_db_person($guid);
         $this->person->require_do('midgard:update');
         $this->account = new midcom_core_account($this->person);
+    }
 
+    private function load_account(string $guid)
+    {
+        $qb = new midgard_query_builder('midgard_user');
+        $qb->add_constraint('guid', '=', $guid);
+        $qb->add_constraint('authtype', '=', midcom::get()->config->get('auth_type'));
+        $result = $qb->execute();
+        if (count($result) !== 1) {
+            throw new midcom_error_notfound("Account {$guid} could not be found");
+        }
+        $this->account = new midcom_core_account($result[0]);
+
+        if ($this->person = $this->account->get_person()) {
+            $this->person->require_do('midgard:update');
+        } else {
+            midcom::get()->auth->require_admin_user();
+        }
+    }
+
+    private function get_label() : string
+    {
+        return $this->person ? $this->person->name : $this->account->get_username();
+    }
+
+    private function get_return_url() : string
+    {
+        if ($this->person) {
+            return $this->router->generate('user_edit', ['guid' => $this->person->guid]);
+        }
+        return $this->router->generate('user_list');
+    }
+
+    private function prepare_view(string $handler_id, string $title, array &$data)
+    {
+        if ($this->person) {
+            midgard_admin_asgard_plugin::bind_to_object($this->person, $handler_id, $data);
+        }
+        $data['view_title'] = $title;
+        $this->add_breadcrumb($this->router->generate('user_list'), $this->_l10n->get($this->_component));
+        $this->add_breadcrumb($this->get_return_url(), $this->get_label());
+        $this->add_breadcrumb("", $data['view_title']);
+    }
+
+    /**
+     * Create an account for a person
+     */
+    public function _handler_create(Request $request, string $handler_id, string $guid, array &$data)
+    {
+        $this->load_person($guid);
+        if ($account_guid = $this->account->get_guid()) {
+            return new midcom_response_relocate($this->router->generate('user_edit_account', ['guid' => $account_guid]));
+        }
+        return $this->process_form($request, $handler_id, $this->_l10n->get('create account'), $data);
+    }
+
+    public function _handler_edit(Request $request, string $handler_id, string $guid, array &$data)
+    {
+        $this->load_account($guid);
+        $data['asgard_toolbar']->add_item([
+            MIDCOM_TOOLBAR_URL => $this->router->generate('user_delete_account', ['guid' => $guid]),
+            MIDCOM_TOOLBAR_LABEL => $this->_l10n->get('delete account'),
+            MIDCOM_TOOLBAR_GLYPHICON => 'trash',
+        ]);
+        return $this->process_form($request, $handler_id, $this->_l10n->get('edit account'), $data);
+    }
+
+    private function process_form(Request $request, string $handler_id, string $title, array &$data) : Response
+    {
         $dm = datamanager::from_schemadb($this->_config->get('schemadb_account'));
         $dm->set_defaults([
             'username' => $this->account->get_username(),
-            'person' => $this->person->guid,
+            'account' => $this->account->get_guid(),
             'usertype' => $this->account->get_usertype()
         ]);
         $data['controller'] = $dm->get_controller();
@@ -48,29 +116,14 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
             case 'save':
                 $this->save_account($data['controller']);
                 // Show confirmation for the user
-                midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('person %s saved'), $this->person->name));
-                return new midcom_response_relocate($this->router->generate('user_edit', ['guid' => $this->person->guid]));
+                midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('person %s saved'), $this->get_label()));
+                return new midcom_response_relocate($this->get_return_url());
 
             case 'cancel':
                 return new midcom_response_relocate($this->router->generate('user_list'));
         }
 
-        midgard_admin_asgard_plugin::bind_to_object($this->person, $handler_id, $data);
-
-        if ($this->account->get_username() !== '') {
-            $data['asgard_toolbar']->add_item([
-                MIDCOM_TOOLBAR_URL => $this->router->generate('user_delete_account', ['guid' => $this->person->guid]),
-                MIDCOM_TOOLBAR_LABEL => $this->_l10n->get('delete account'),
-                MIDCOM_TOOLBAR_GLYPHICON => 'trash',
-            ]);
-            $data['view_title'] = $this->_l10n->get('edit account');
-        } else {
-            $data['view_title'] = $this->_l10n->get('create account');
-        }
-        $this->add_breadcrumb($this->router->generate('user_list'), $this->_l10n->get($this->_component));
-        $this->add_breadcrumb($this->router->generate('user_edit', ['guid' => $this->person->guid]), $this->person->name);
-        $this->add_breadcrumb("", $data['view_title']);
-
+        $this->prepare_view($handler_id, $title, $data);
         return $this->get_response('midgard-admin-user-person-edit-account');
     }
 
@@ -90,9 +143,7 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
 
     public function _handler_delete(Request $request, string $handler_id, string $guid, array &$data)
     {
-        $this->person = new midcom_db_person($guid);
-        $this->person->require_do('midgard:update');
-        $this->account = new midcom_core_account($this->person);
+        $this->load_account($guid);
 
         $schemadb = new schemadb(['default' => [
             'operations' => ['delete' => '', 'cancel' => '']
@@ -102,20 +153,18 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
 
         switch ($data['controller']->handle($request)) {
             case 'delete':
+                $label = $this->get_label();
+                $return_url = $this->get_return_url();
                 $this->account->delete();
                 // Show confirmation for the user
-                midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('account for %s deleted'), $this->person->name));
-                //fall-through
+                midcom::get()->uimessages->add($this->_l10n->get($this->_component), sprintf($this->_l10n->get('account for %s deleted'), $label));
+                return new midcom_response_relocate($return_url);
+
             case 'cancel':
-                return new midcom_response_relocate($this->router->generate('user_edit', ['guid' => $this->person->guid]));
+                return new midcom_response_relocate($this->get_return_url());
         }
 
-        midgard_admin_asgard_plugin::bind_to_object($this->person, $handler_id, $data);
-        $data['view_title'] = $this->_l10n->get('delete account');
-
-        $this->add_breadcrumb($this->router->generate('user_list'), $this->_l10n->get($this->_component));
-        $this->add_breadcrumb($this->router->generate('user_edit', ['guid' => $this->person->guid]), $this->person->name);
-        $this->add_breadcrumb("", $data['view_title']);
+        $this->prepare_view($handler_id, $this->_l10n->get('delete account'), $data);
 
         return $this->get_response('midgard-admin-user-person-delete-account');
     }

@@ -10,6 +10,10 @@ User Management
 Your password has been changed. Your new password is __PASSWORD__
 ---STRINGEND
 
+---STRING account %s has no person
+Account %s has no person
+---STRINGEND
+
 ---STRING add to group
 Add to group
 ---STRINGEND
