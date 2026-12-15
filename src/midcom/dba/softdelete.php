@@ -114,23 +114,33 @@ class softdelete
     }
 
     /**
-     * Purge objects
+     * Purge the passed guids
      *
      * @return integer Size of purged objects
      */
     public static function purge(array $guids, string $type) : int
     {
-        $purged_size = 0;
         $qb = new midgard_query_builder($type);
         $qb->add_constraint('guid', 'IN', $guids);
         $qb->include_deleted();
 
-        foreach ($qb->execute() as $object) {
+        return self::purge_objects($qb->execute());
+    }
+
+    /**
+     * Recursively purge objects
+     *
+     * @param mgdobject[] $objects
+     * @return integer Size of purged objects
+     */
+    private static function purge_objects(array $objects) : int
+    {
+        $purged_size = 0;
+
+        foreach ($objects as $object) {
             // first kill your children
-            $children_types = midcom_helper_reflector_tree::get_child_objects($object, true);
-            foreach ($children_types as $child_type => $children) {
-                $child_guids = array_column($children, 'guid');
-                self::purge($child_guids, $child_type);
+            foreach (midcom_helper_reflector_tree::get_child_objects($object, true) as $children) {
+                $purged_size += self::purge_objects($children);
             }
 
             // then shoot your dogs
