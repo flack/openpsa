@@ -480,7 +480,20 @@ class org_openpsa_calendar_recurrence
             }
             if ($occurrence) {
                 $keep[$occurrence->id] = true;
-                if ($this->is_frozen($occurrence) || $occurrence->recurrenceDetached) {
+                if ($this->is_frozen($occurrence)) {
+                    continue;
+                }
+                if ($occurrence->recurrenceDetached) {
+                    // Edited on its own, but the series' status still applies
+                    if (   $occurrence->cancelled != $master->cancelled
+                        && !$this->write_occurrence($master, $occurrence, [
+                            'cancelled' => $master->cancelled,
+                            'start' => $occurrence->start,
+                            'end' => $occurrence->end
+                        ], $this->get_member_ids($occurrence->id), $this->get_resource_ids($occurrence->id))) {
+                        $exdates[] = $recurrence_id;
+                        $this->delete_quietly($occurrence);
+                    }
                     continue;
                 }
             } elseif (!$first && $recurrence_id + $duration <= $now) {
@@ -533,6 +546,7 @@ class org_openpsa_calendar_recurrence
             'type' => $master->type,
             'busy' => $master->busy,
             'tentative' => $master->tentative,
+            'cancelled' => $master->cancelled,
             'orgOpenpsaAccesstype' => $master->orgOpenpsaAccesstype
         ];
     }
@@ -591,6 +605,8 @@ class org_openpsa_calendar_recurrence
         $occurrence ??= new org_openpsa_calendar_event_dba;
         $changed = $new;
         $times_changed = $new || $occurrence->start != $values['start'] || $occurrence->end != $values['end'];
+        // Cancelled occurrences don't block anyone, so they're checked again when they're restored
+        $restored = !$new && $occurrence->cancelled && empty($values['cancelled']);
         foreach ($values as $field => $value) {
             if ($occurrence->$field != $value) {
                 $occurrence->$field = $value;
@@ -607,7 +623,7 @@ class org_openpsa_calendar_recurrence
 
         $occurrence->participants = array_fill_keys($participants, true);
         $occurrence->resources = array_fill_keys($resources, true);
-        if (   ($times_changed || $members_changed)
+        if (   ($times_changed || $members_changed || $restored)
             && !$this->resolve_conflicts($master, $occurrence)) {
             return false;
         }

@@ -159,6 +159,9 @@ class org_openpsa_calendar_handler_ical extends midcom_baseclasses_components_ha
 
         $encoder = new org_openpsa_calendar_vcal;
         foreach ($this->get_events(true) as $event) {
+            if ($event->cancelled) {
+                continue;
+            }
             // clear all data not absolutely required for busy listing
             foreach ($event->get_properties() as $fieldname) {
                 if ($fieldname == 'title') {

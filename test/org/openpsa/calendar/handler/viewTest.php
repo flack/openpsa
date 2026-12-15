@@ -52,6 +52,34 @@ class viewTest extends openpsa_testcase
         midcom::get()->auth->drop_sudo();
     }
 
+    public function testHandler_cancelled()
+    {
+        $user = $this->create_user(true);
+        $start = strtotime('tomorrow 10:00');
+        $event = $this->create_object(org_openpsa_calendar_event_dba::class, [
+            'start' => $start,
+            'end' => $start + 3600,
+            'title' => 'Cancelled event',
+            'cancelled' => true
+        ]);
+        $this->create_object(org_openpsa_calendar_event_member_dba::class, [
+            'eid' => $event->id,
+            'uid' => $user->id
+        ]);
+
+        $_GET = [
+            'start' => $start - 3600,
+            'end' => $start + 7200,
+        ];
+        $data = $this->run_handler('org.openpsa.calendar', 'json/');
+        $events = array_column(json_decode($data['__openpsa_testcase_response']->getContent(), true), null, 'id');
+        $this->assertContains('cancelled', explode(' ', $events[$event->guid]['className']));
+
+        $data = $this->run_handler('org.openpsa.calendar', 'event/' . $event->guid . '/');
+        $this->assertEquals('event_view', $data['handler_id']);
+        $this->assertStringContainsString('This event was cancelled.', $data['__openpsa_testcase_response']->getContent());
+    }
+
     public function testHandler_view_raw()
     {
         midcom::get()->auth->request_sudo('org.openpsa.calendar');

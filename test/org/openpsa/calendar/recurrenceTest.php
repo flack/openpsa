@@ -17,6 +17,7 @@ use org_openpsa_calendar_event_member_dba;
 use org_openpsa_calendar_event_resource_dba;
 use org_openpsa_calendar_resource_dba;
 use org_openpsa_calendar_recurrence;
+use org_openpsa_calendar_conflictmanager;
 use org_openpsa_calendar_cron_recurrence;
 use org_openpsa_calendar_cron_reporthours;
 use org_openpsa_core_acl;
@@ -574,6 +575,47 @@ class recurrenceTest extends openpsa_testcase
         $this->assertCount(1, $occurrences);
         $this->assertSame($this->rounded($this->timestamp('monday next week 10:00 +2 weeks')), $occurrences[0]->start);
         $this->assertStringContainsString('EXDATE', $this->reload($master)->recurrence);
+    }
+
+    public function test_cancelled()
+    {
+        $user = $this->create_user();
+        $other = $this->create_user();
+        $start = $this->timestamp('monday next week 10:00');
+        $master = $this->create_master($start, 'RRULE:FREQ=WEEKLY;COUNT=3', [$user, $other], ['busy' => true]);
+
+        $master->cancelled = true;
+        $this->assertTrue($this->sudo($master->update(...)));
+        $occurrences = $this->get_occurrences($master);
+        $this->assertCount(2, $occurrences);
+        foreach ($occurrences as $occurrence) {
+            $this->assertTrue($occurrence->cancelled);
+        }
+
+        // Cancelled dates don't block anyone
+        $event = $this->create_event($this->timestamp('monday next week 10:30 +1 week'), [$user], ['busy' => true]);
+        $this->assertTrue((new org_openpsa_calendar_conflictmanager($this->reload($event)))->run());
+
+        // When the series is restored, the dates are checked again: the busy participant is left out
+        $master = $this->reload($master);
+        $master->cancelled = false;
+        $this->assertTrue($this->sudo($master->update(...)));
+        $occurrences = $this->get_occurrences($master);
+        $this->assertCount(2, $occurrences);
+        $this->assertFalse($occurrences[0]->cancelled);
+        $this->assertSame([$other->id], $this->get_member_ids($occurrences[0]));
+        $this->assertTrue($occurrences[0]->recurrenceDetached);
+        $this->assertFalse($occurrences[1]->cancelled);
+
+        // Occurrences edited on their own follow the series' status as well
+        $master = $this->reload($master);
+        $master->cancelled = true;
+        $this->assertTrue($this->sudo($master->update(...)));
+        $this->assertTrue($this->get_occurrences($master)[0]->cancelled);
+        $master = $this->reload($master);
+        $master->cancelled = false;
+        $this->assertTrue($this->sudo($master->update(...)));
+        $this->assertFalse($this->get_occurrences($master)[0]->cancelled);
     }
 
     public function test_calendar_constraint()

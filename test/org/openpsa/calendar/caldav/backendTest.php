@@ -849,6 +849,69 @@ class backendTest extends openpsa_testcase
         $this->assertCount(0, org_openpsa_mail_backend_unittest::flush());
     }
 
+    public function test_cancelled_series()
+    {
+        $user = $this->create_person_with_email(true);
+        $other = $this->create_person_with_email();
+        $uid = 'caldav-cancel-series-' . uniqid();
+        $backend = $this->get_backend(true);
+        $lines = [
+            'SUMMARY:Series',
+            'DTSTART;TZID=Europe/Berlin:' . $this->week(0) . 'T100000',
+            'DTEND;TZID=Europe/Berlin:' . $this->week(0) . 'T110000',
+            'RRULE:FREQ=WEEKLY;COUNT=4',
+            "ATTENDEE:mailto:{$other->email}",
+        ];
+        // An occurrence edited on its own
+        $override = [
+            'BEGIN:VEVENT',
+            'UID:' . $uid,
+            'DTSTAMP:20050101T000000Z',
+            'RECURRENCE-ID;TZID=Europe/Berlin:' . $this->week(1) . 'T100000',
+            'SUMMARY:Moved',
+            'DTSTART;TZID=Europe/Berlin:' . $this->week(1) . 'T120000',
+            'DTEND;TZID=Europe/Berlin:' . $this->week(1) . 'T130000',
+            "ATTENDEE:mailto:{$other->email}",
+            'END:VEVENT',
+        ];
+        $this->create_via_caldav($backend, $user, $uid, $lines, $override);
+        $master = $this->find_created_event($uid);
+        org_openpsa_mail_backend_unittest::flush();
+
+        // The client cancels the series: everything stays, but is marked as cancelled
+        $backend->updateCalendarObject($user->id, $uid . '.ics', $this->ics($uid, [...$lines, 'STATUS:CANCELLED'], $override));
+        $this->sudo($master->refresh(...));
+        $this->assertTrue($master->cancelled);
+        $occurrences = $this->get_occurrences($master);
+        $this->assertCount(3, $occurrences);
+        foreach ($occurrences as $occurrence) {
+            $this->assertTrue($occurrence->cancelled);
+        }
+        $this->assertSame('Moved', $occurrences[0]->title);
+        // One "cancel" for the series
+        $mails = org_openpsa_mail_backend_unittest::flush();
+        $this->assertCount(1, $mails);
+        $this->assertStringContainsString('was cancelled', $mails[0]['headers']['Subject']);
+
+        // Only the main VEVENT is exported as cancelled, the override isn't a cancelled date
+        $data = $backend->getCalendarObject($user->id, $uid . '.ics')['calendardata'];
+        $this->assertSame(1, substr_count($data, 'STATUS:CANCELLED'));
+        $this->assertStringContainsString('RECURRENCE-ID', $data);
+
+        // Round trip
+        $backend->updateCalendarObject($user->id, $uid . '.ics', $data);
+        $this->assertCount(3, $this->get_occurrences($master));
+        $this->assertCount(0, org_openpsa_mail_backend_unittest::flush());
+
+        // Restored
+        $backend->updateCalendarObject($user->id, $uid . '.ics', $this->ics($uid, $lines, $override));
+        $this->sudo($master->refresh(...));
+        $this->assertFalse($master->cancelled);
+        foreach ($this->get_occurrences($master) as $occurrence) {
+            $this->assertFalse($occurrence->cancelled);
+        }
+    }
+
     public function testNotifications_external_organizer()
     {
         $user = $this->create_person_with_email(true);

@@ -18,6 +18,7 @@
  * @property integer $type
  * @property string $extra
  * @property boolean $busy
+ * @property boolean $cancelled Cancelled events stay in the calendar, but don't block anyone (STATUS:CANCELLED in iCal)
  * @property integer $up
  * @property string $location
  * @property boolean $tentative
@@ -190,6 +191,7 @@ class org_openpsa_calendar_event_dba extends midcom_core_dbaobject
             'description' => (string) $this->description,
             'participants' => $participants,
             'resources' => $resources,
+            'cancelled' => (bool) $this->cancelled,
         ];
     }
 
@@ -320,6 +322,7 @@ class org_openpsa_calendar_event_dba extends midcom_core_dbaobject
         $this->_get_em();
         $notify_values = $this->get_notify_values();
         $changed = $notify_values !== $this->notify_values;
+        $was_cancelled = $this->notify_values['cancelled'] ?? false;
         $this->notify_values = $notify_values;
 
         if (   $this->send_notify
@@ -327,6 +330,8 @@ class org_openpsa_calendar_event_dba extends midcom_core_dbaobject
             $message_type = 'update';
             if ($this->notify_force_add) {
                 $message_type = 'add';
+            } elseif ($this->cancelled && !$was_cancelled) {
+                $message_type = 'cancel';
             }
 
             foreach ($this->_get_participants() as $res_object) {

@@ -107,6 +107,12 @@ return [
                 'widget' => 'checkbox',
                 'default' => 1,
             ],
+            'cancelled' => [
+                'title' => 'cancelled',
+                'storage' => 'cancelled',
+                'type' => 'boolean',
+                'widget' => 'checkbox',
+            ],
         ],
     ],
 

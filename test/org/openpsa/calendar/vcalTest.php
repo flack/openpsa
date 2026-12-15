@@ -86,6 +86,31 @@ class vcalTest extends openpsa_testcase
         $this->assertEquals(mktime(23, 59, 0, 9, 7, 2021), $event->end);
     }
 
+    public function test_status()
+    {
+        $data = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:status-test\r\nDTSTART:20050110T080000Z\r\nDTEND:20050110T090000Z\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        $event = new org_openpsa_calendar_event_dba;
+        org_openpsa_calendar_vcal::vevent_to_event(Reader::read($data)->VEVENT, $event);
+        $this->assertTrue($event->cancelled);
+        org_openpsa_calendar_vcal::vevent_to_event(Reader::read(str_replace('CANCELLED', 'CONFIRMED', $data))->VEVENT, $event);
+        $this->assertFalse($event->cancelled);
+
+        $event = $this->create_object(org_openpsa_calendar_event_dba::class, [
+            'up' => org_openpsa_calendar_interface::find_root_event()->id,
+            'start' => gmmktime(8, 0, 0, 1, 10, 2005),
+            'end' => gmmktime(9, 0, 0, 1, 10, 2005),
+            'cancelled' => true
+        ]);
+        $encoder = new org_openpsa_calendar_vcal(null, false);
+        $this->assertSame('CANCELLED', (string) $encoder->event_to_vevent($event)->STATUS);
+
+        // The field wins over the client's copy
+        $event->cancelled = false;
+        $event->vCalSerialized = $data;
+        $encoder = new org_openpsa_calendar_vcal(null, false);
+        $this->assertSame('CONFIRMED', (string) $encoder->event_to_vevent($event)->STATUS);
+    }
+
     public function test_event_to_vevent()
     {
         $user = $this->create_user();

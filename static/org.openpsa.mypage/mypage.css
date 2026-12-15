@@ -68,3 +68,9 @@ div.org_openpsa_mypage_workingon .controls
 {
     height: 200px;
 }
+
+tr.event.cancelled td
+{
+    opacity: .6;
+    text-decoration: line-through;
+}

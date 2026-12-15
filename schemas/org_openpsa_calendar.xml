@@ -14,6 +14,7 @@
 
         <property name="location" type="string" />
         <property name="tentative" type="boolean" />
+        <property name="cancelled" type="boolean" />
         <!-- At least until we have mRFC 0018 -->
         <property name="externalGuid" type="string" />
         <!-- At least until we can store arrays with DBA -->

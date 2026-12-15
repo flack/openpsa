@@ -230,3 +230,11 @@ Sie wurden aus dem Termin "%s" (%s) entfernt
 ---STRING you have been removed from event "%s" (%s) participants list.
 Sie wurden aus der Teilnehmerliste des Termins "%s" (%s) entfernt
 ---STRINGEND
+
+---STRING cancelled
+Abgesagt
+---STRINGEND
+
+---STRING this event was cancelled
+Dieser Termin wurde abgesagt.
+---STRINGEND

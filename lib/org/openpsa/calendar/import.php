@@ -103,7 +103,10 @@ class org_openpsa_calendar_import
         if ($first = $overrides[$anchor] ?? null) {
             // The first occurrence was edited on its own: The master row holds it,
             // the series' values stay available in the stored copy
+            $cancelled = $event->cancelled;
             org_openpsa_calendar_vcal::vevent_to_event($first, $event);
+            // The series' status
+            $event->cancelled = $cancelled;
             $event->recurrenceId = $anchor;
             $event->recurrenceDetached = true;
         }

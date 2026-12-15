@@ -3,7 +3,9 @@ $nap = new midcom_helper_nav();
 $node = $nap->get_node($nap->get_current_node());
 ?>
 <div class="wide">
-    <?php
+    <?php if ($data['event']->cancelled) { ?>
+        <p class="note"><?= $data['l10n']->get('this event was cancelled') ?></p>
+    <?php }
     $data['event_dm']->display_view(true);
 
     if ($data['event']->can_do('org.openpsa.calendar:read')) {

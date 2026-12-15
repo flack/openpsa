@@ -206,6 +206,7 @@ class org_openpsa_calendar_event_member_dba extends midcom_core_dbaobject
 
         // All events that somehow overlap the given time.
         $qb->add_constraint('start', '<=', $end);
+        $qb->add_constraint('cancelled', '<>', true);
         $qb->add_constraint('end', '>=', $start);
         $qb->add_order('start', 'ASC');
         $qb->add_order('end', 'ASC');

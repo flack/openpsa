@@ -103,6 +103,12 @@ class org_openpsa_calendar_vcal
             ];
         }
         $this->set_properties($vevent, $event, $values, $stored !== null);
+        // Only on the main VEVENT: Cancelled overrides would be read as cancelled dates
+        if ($event->cancelled) {
+            $vevent->STATUS = 'CANCELLED';
+        } elseif (strtoupper((string) $vevent->STATUS) === 'CANCELLED') {
+            $vevent->STATUS = 'CONFIRMED';
+        }
         $this->set_attendees($vevent, $event->participants);
 
         org_openpsa_calendar_recurrence::rule_to_vevent($event->recurrence, $vevent);
@@ -261,6 +267,7 @@ class org_openpsa_calendar_vcal
         $event->location = (string) $vevent->LOCATION;
         // OPAQUE is the default if TRANSP is missing
         $event->busy = (string) $vevent->TRANSP !== 'TRANSPARENT';
+        $event->cancelled = strtoupper((string) $vevent->STATUS) === 'CANCELLED';
         if (isset($vevent->{'CLASS'})) {
             $event->orgOpenpsaAccesstype = (string) $vevent->{'CLASS'} === 'PRIVATE' ? org_openpsa_core_acl::ACCESS_PRIVATE : org_openpsa_core_acl::ACCESS_PUBLIC;
         }

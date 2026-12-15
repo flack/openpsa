@@ -229,3 +229,11 @@ You have been removed from event "%s" (%s)
 ---STRING you have been removed from event "%s" (%s) participants list.
 You have been removed from event "%s" (%s) participants list.
 ---STRINGEND
+
+---STRING cancelled
+Cancelled
+---STRINGEND
+
+---STRING this event was cancelled
+This event was cancelled.
+---STRINGEND

@@ -31,6 +31,7 @@ class org_openpsa_calendar_validator
     public function validate(array $input)
     {
         $this->event->busy = $input['busy'];
+        $this->event->cancelled = !empty($input['cancelled']);
         $this->event->participants = array_flip($input['participants']);
         $this->event->start = $input['start'] + 1;
         $this->event->end = $input['end'];

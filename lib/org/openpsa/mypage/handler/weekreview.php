@@ -139,6 +139,7 @@ class org_openpsa_mypage_handler_weekreview extends midcom_baseclasses_component
 
         $this->_populate_toolbar();
 
+        $this->add_stylesheet(MIDCOM_STATIC_URL . "/org.openpsa.mypage/mypage.css");
         $this->add_stylesheet(MIDCOM_STATIC_URL . "/org.openpsa.core/list.css");
 
         $this->add_breadcrumb($this->router->generate('weekreview_redirect'), $this->_l10n->get('week review'));

@@ -33,6 +33,12 @@
     border: 1px dashed white;
 }
 
+.cancelled
+{
+    opacity: .6;
+    text-decoration: line-through;
+}
+
 .participants
 {
     padding-left: .2em;

@@ -168,6 +168,9 @@ class org_openpsa_calendar_handler_json extends midcom_baseclasses_components_ha
             if ($event->orgOpenpsaAccesstype == org_openpsa_core_acl::ACCESS_PRIVATE) {
                 $this->events[$event->guid]['className'][] = 'private';
             }
+            if ($event->cancelled) {
+                $this->events[$event->guid]['className'][] = 'cancelled';
+            }
             if ($event->is_recurring()) {
                 // Can only be edited in calendar clients
                 $this->events[$event->guid]['editable'] = false;

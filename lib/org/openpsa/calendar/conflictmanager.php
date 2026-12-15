@@ -35,6 +35,7 @@ class org_openpsa_calendar_conflictmanager
     private function _add_event_constraints(midcom_core_querybuilder $qb, string $fieldname)
     {
         $qb->add_constraint($fieldname . '.busy', '<>', false);
+        $qb->add_constraint($fieldname . '.cancelled', '<>', true);
         if ($this->_event->id) {
             $qb->add_constraint($fieldname . '.id', '<>', $this->_event->id);
         }
@@ -74,6 +75,10 @@ class org_openpsa_calendar_conflictmanager
         //If we're not busy it's not worth checking
         if (!$this->_event->busy) {
             debug_add('we allow overlapping, so there is no point in checking others');
+            return true;
+        }
+        if ($this->_event->cancelled) {
+            debug_add('event is cancelled, so it does not block anyone');
             return true;
         }
         //If this event is tentative always disallow robbing resources from other tentative events
