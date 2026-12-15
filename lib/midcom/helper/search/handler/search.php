@@ -105,6 +105,10 @@ class midcom_helper_search_handler_search extends midcom_baseclasses_components_
     public function _handler_result(Request $request, array &$data)
     {
         $type = $this->fetch($request, 'type', 'basic');
+        if (!in_array($type, ['basic', 'advanced'], true)) {
+            throw new midcom_error_notfound('unknown query type');
+        }
+
         // If we don't have a query string, relocate to empty search form
         if (!$request->request->has('query') && !$request->query->has('query')) {
             debug_add('$_REQUEST["query"] is not set, relocating back to form', MIDCOM_LOG_INFO);
@@ -123,10 +127,8 @@ class midcom_helper_search_handler_search extends midcom_baseclasses_components_
             $final_query = $data['query'];
             debug_add("Final query: {$final_query}");
             $result = midcom::get()->indexer->query($final_query);
-        } elseif ($type == 'advanced') {
-            $result = $this->do_advanced_query($data, $this->fetch($request, 'append_terms', is_array: true));
         } else {
-            throw new midcom_error_notfound('unknown query type');
+            $result = $this->do_advanced_query($data, $this->fetch($request, 'append_terms', is_array: true));
         }
 
         $this->process_results($result, (int) $this->fetch($request, 'page', 1));
