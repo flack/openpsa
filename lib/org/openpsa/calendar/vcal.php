@@ -296,22 +296,60 @@ class org_openpsa_calendar_vcal
      */
     public static function get_external_attendees(org_openpsa_calendar_event_dba $event) : array
     {
-        try {
-            $master = $event->get_master();
-        } catch (midcom_error $e) {
-            $e->log();
+        if (!$vevent = self::get_event_vevent($event)[0]) {
             return [];
         }
-        if (!$vevent = self::get_stored_vevent($master)) {
-            return [];
-        }
-        $vevent = self::get_overrides($vevent->parent, $vevent)[$event->recurrenceId] ?? $vevent;
 
         $attendees = [];
         foreach (self::get_attendees($vevent, true) as $email => $attendee) {
             $attendees[$email] = trim((string) $attendee['CN']) ?: $email;
         }
         return array_diff_key($attendees, self::find_persons(array_keys($attendees)));
+    }
+
+    /**
+     * Returns the organizer from the client's copy, if there is one
+     *
+     * For occurrences, it is the one from the override VEVENT if that has one, otherwise the series'
+     *
+     * @return ?array{email: string, name: string, person: ?int} person is the ID of the person with
+     *                                                            that email address, if there is one
+     */
+    public static function get_organizer(org_openpsa_calendar_event_dba $event) : ?array
+    {
+        [$vevent, $master] = self::get_event_vevent($event);
+        if (!$vevent) {
+            return null;
+        }
+        $organizer = $vevent->ORGANIZER ?? $master->ORGANIZER;
+        if (!$organizer || !($email = self::get_email($organizer))) {
+            return null;
+        }
+        return [
+            'email' => $email,
+            'name' => trim((string) $organizer['CN']) ?: $email,
+            'person' => self::find_persons([$email])[$email] ?? null
+        ];
+    }
+
+    /**
+     * The VEVENT describing the event in the client's copy (the override for occurrences
+     * edited on their own), and the series' main VEVENT
+     *
+     * @return array{?VEvent, ?VEvent}
+     */
+    private static function get_event_vevent(org_openpsa_calendar_event_dba $event) : array
+    {
+        try {
+            $master = $event->get_master();
+        } catch (midcom_error $e) {
+            $e->log();
+            return [null, null];
+        }
+        if (!$vevent = self::get_stored_vevent($master)) {
+            return [null, null];
+        }
+        return [self::get_overrides($vevent->parent, $vevent)[$event->recurrenceId] ?? $vevent, $vevent];
     }
 
     /**

@@ -237,3 +237,7 @@ Cancelled
 ---STRING this event was cancelled
 This event was cancelled.
 ---STRINGEND
+
+---STRING organizer
+Organizer
+---STRINGEND

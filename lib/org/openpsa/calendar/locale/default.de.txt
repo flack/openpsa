@@ -238,3 +238,7 @@ Abgesagt
 ---STRING this event was cancelled
 Dieser Termin wurde abgesagt.
 ---STRINGEND
+
+---STRING organizer
+Organisator
+---STRINGEND

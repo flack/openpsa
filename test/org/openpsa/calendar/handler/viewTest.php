@@ -77,7 +77,9 @@ class viewTest extends openpsa_testcase
 
         $data = $this->run_handler('org.openpsa.calendar', 'event/' . $event->guid . '/');
         $this->assertEquals('event_view', $data['handler_id']);
-        $this->assertStringContainsString('This event was cancelled.', $data['__openpsa_testcase_response']->getContent());
+        $content = $data['__openpsa_testcase_response']->getContent();
+        $this->assertStringContainsString('This event was cancelled.', $content);
+        $this->assertStringNotContainsString('>Cancelled</div>', $content);
     }
 
     public function testHandler_view_raw()
@@ -149,6 +151,81 @@ class viewTest extends openpsa_testcase
         $data = $this->run_handler('org.openpsa.calendar', 'event/' . $event->guid . '/');
         $content = $data['__openpsa_testcase_response']->getContent();
         $this->assertStringContainsString('Participants</div><div class="value">Known, <a href="mailto:jane@example.com">Jane Doe</a>, <a href="mailto:nocn@example.com">nocn@example.com</a></div>', $content);
+
+        midcom::get()->auth->drop_sudo();
+    }
+
+    private function create_event_with_copy(array $properties) : org_openpsa_calendar_event_dba
+    {
+        $vcalendar = implode("\r\n", [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'BEGIN:VEVENT',
+            'UID:' . uniqid(),
+            'DTSTART:20261130T100000Z',
+            'DTEND:20261130T110000Z',
+            'SUMMARY:Test',
+            ...$properties,
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ]);
+        return $this->create_object(org_openpsa_calendar_event_dba::class, [
+            'start' => time() - 60 * 60,
+            'end' => time() + 60 * 60,
+            'vCalSerialized' => $vcalendar,
+        ]);
+    }
+
+    private function get_participants_html(org_openpsa_calendar_event_dba $event) : string
+    {
+        $data = $this->run_handler('org.openpsa.calendar', 'event/' . $event->guid . '/');
+        $content = $data['__openpsa_testcase_response']->getContent();
+        $this->assertMatchesRegularExpression('#Participants</div><div class="value">(.*?)</div>#', $content);
+        preg_match('#Participants</div><div class="value">(.*?)</div>#', $content, $matches);
+        return $matches[1];
+    }
+
+    public function testHandler_view_organizer()
+    {
+        midcom::get()->auth->request_sudo('org.openpsa.calendar');
+        $organizer = $this->create_object(midcom_db_person::class, [
+            'lastname' => 'Organizer',
+            'email' => uniqid() . '@example.org',
+        ]);
+        $attendee = $this->create_object(midcom_db_person::class, [
+            'lastname' => 'Attendee',
+            'email' => uniqid() . '@example.org',
+        ]);
+
+        // Known organizer: listed first, even if they're not an attendee
+        $event = $this->create_event_with_copy([
+            'ORGANIZER;CN=Org:mailto:' . $organizer->email,
+            'ATTENDEE:mailto:' . $attendee->email,
+        ]);
+        $this->create_object(org_openpsa_calendar_event_member_dba::class, ['uid' => $attendee->id, 'eid' => $event->id]);
+        $this->assertSame([
+            'email' => $organizer->email,
+            'name' => 'Org',
+            'person' => $organizer->id
+        ], org_openpsa_calendar_vcal::get_organizer($event));
+        $this->assertSame('Organizer (Organizer), Attendee', $this->get_participants_html($event));
+
+        // ... and not listed twice if they are
+        $this->create_object(org_openpsa_calendar_event_member_dba::class, ['uid' => $organizer->id, 'eid' => $event->id]);
+        $this->assertSame('Organizer (Organizer), Attendee', $this->get_participants_html(new org_openpsa_calendar_event_dba($event->id)));
+
+        // External organizer, who is an attendee as well
+        $event = $this->create_event_with_copy([
+            'ORGANIZER:mailto:boss@example.com',
+            'ATTENDEE;CN=The Boss:mailto:boss@example.com',
+            'ATTENDEE:mailto:' . $attendee->email,
+        ]);
+        $this->create_object(org_openpsa_calendar_event_member_dba::class, ['uid' => $attendee->id, 'eid' => $event->id]);
+        $this->assertSame('<a href="mailto:boss@example.com">The Boss</a> (Organizer), Attendee', $this->get_participants_html($event));
+
+        // No organizer, no external attendees: the normal field
+        $event = $this->create_event_with_copy(['ATTENDEE:mailto:' . $attendee->email]);
+        $this->assertNull(org_openpsa_calendar_vcal::get_organizer($event));
 
         midcom::get()->auth->drop_sudo();
     }

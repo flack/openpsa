@@ -113,21 +113,25 @@ class org_openpsa_calendar_handler_event_view extends midcom_baseclasses_compone
     {
         $fields = [];
         foreach ($schema->get('fields') as $name => $config) {
-            if ($name === 'title') {
+            // The title is the page's heading, cancellation is shown as a note
+            if (in_array($name, ['title', 'cancelled'], true)) {
                 continue;
             }
-            if (   $name === 'participants'
-                && $external = org_openpsa_calendar_vcal::get_external_attendees($this->_request_data['event'])) {
-                $config = [
-                    'title' => $config['title'],
-                    'storage' => null,
-                    'type' => 'text',
-                    'type_config' => [
-                        'output_mode' => 'html',
-                    ],
-                    'widget' => 'textarea',
-                    'default' => $this->render_participants($external),
-                ];
+            if ($name === 'participants') {
+                $external = org_openpsa_calendar_vcal::get_external_attendees($this->_request_data['event']);
+                $organizer = org_openpsa_calendar_vcal::get_organizer($this->_request_data['event']);
+                if ($external || $organizer) {
+                    $config = [
+                        'title' => $config['title'],
+                        'storage' => null,
+                        'type' => 'text',
+                        'type_config' => [
+                            'output_mode' => 'html',
+                        ],
+                        'widget' => 'textarea',
+                        'default' => $this->render_participants($external, $organizer),
+                    ];
+                }
             }
             $fields[$name] = $config;
             if ($name === 'end' && $recurrence = $this->_request_data['recurrence']) {
@@ -151,23 +155,49 @@ class org_openpsa_calendar_handler_event_view extends midcom_baseclasses_compone
     }
 
     /**
+     * The organizer comes first, and is listed even if they aren't an attendee
+     *
      * @param array<string, string> $external email => name
+     * @param ?array{email: string, name: string, person: ?int} $organizer
      */
-    private function render_participants(array $external) : string
+    private function render_participants(array $external, ?array $organizer) : string
     {
         $labels = [];
+        $organizer_label = null;
+        if (!empty($organizer['person'])) {
+            $organizer_label = $this->render_person($organizer['person']);
+        } elseif ($organizer) {
+            $organizer_label = $this->render_email($organizer['email'], $external[$organizer['email']] ?? $organizer['name']);
+            unset($external[$organizer['email']]);
+        }
         foreach (array_keys($this->_request_data['event']->participants) as $uid) {
-            try {
-                $person = midcom_db_person::get_cached($uid);
-                $labels[] = htmlspecialchars(autocomplete::create_item_label($person, [], 'name'));
-            } catch (midcom_error $e) {
-                $e->log();
+            if ($uid != ($organizer['person'] ?? null)) {
+                $labels[] = $this->render_person($uid);
             }
         }
         foreach ($external as $email => $label) {
-            $labels[] = '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($label) . '</a>';
+            $labels[] = $this->render_email($email, $label);
         }
-        return implode(', ', $labels);
+        if ($organizer_label) {
+            array_unshift($labels, $organizer_label . ' (' . $this->_l10n->get('organizer') . ')');
+        }
+        return implode(', ', array_filter($labels));
+    }
+
+    private function render_person(int $id) : ?string
+    {
+        try {
+            $person = midcom_db_person::get_cached($id);
+            return htmlspecialchars(autocomplete::create_item_label($person, [], 'name'));
+        } catch (midcom_error $e) {
+            $e->log();
+            return null;
+        }
+    }
+
+    private function render_email(string $email, string $label) : string
+    {
+        return '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($label) . '</a>';
     }
 
     /**
