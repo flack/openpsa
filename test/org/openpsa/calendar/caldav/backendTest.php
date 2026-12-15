@@ -16,6 +16,7 @@ use org_openpsa_calendar_caldav_principals;
 use org_openpsa_calendar_event_dba;
 use org_openpsa_calendar_event_member_dba;
 use org_openpsa_calendar_interface;
+use org_openpsa_calendar_recurrence;
 use Sabre\DAV\Exception\Conflict;
 use Sabre\DAV\Exception\NotFound;
 use org_openpsa_mail_backend_unittest;
@@ -847,6 +848,69 @@ class backendTest extends openpsa_testcase
         $backend->updateCalendarObject($user->id, $uid . '.ics', $this->ics($uid, $lines));
         $this->assertCount(0, $this->get_occurrences($master));
         $this->assertCount(0, org_openpsa_mail_backend_unittest::flush());
+    }
+
+    public function test_cancelled_series()
+    {
+        $user = $this->create_person_with_email(true);
+        $other = $this->create_person_with_email();
+        $uid = 'caldav-cancel-series-' . uniqid();
+        $backend = $this->get_backend(true);
+        $lines = [
+            'SUMMARY:Series',
+            'DTSTART;TZID=Europe/Berlin:' . $this->week(0) . 'T100000',
+            'DTEND;TZID=Europe/Berlin:' . $this->week(0) . 'T110000',
+            'RRULE:FREQ=WEEKLY',
+            "ATTENDEE:mailto:{$other->email}",
+        ];
+        // An occurrence edited on its own
+        $override = [
+            'BEGIN:VEVENT',
+            'UID:' . $uid,
+            'DTSTAMP:20050101T000000Z',
+            'RECURRENCE-ID;TZID=Europe/Berlin:' . $this->week(1) . 'T100000',
+            'SUMMARY:Moved',
+            'DTSTART;TZID=Europe/Berlin:' . $this->week(1) . 'T120000',
+            'DTEND;TZID=Europe/Berlin:' . $this->week(1) . 'T130000',
+            "ATTENDEE:mailto:{$other->email}",
+            'END:VEVENT',
+        ];
+        $this->create_via_caldav($backend, $user, $uid, $lines, $override);
+        $master = $this->find_created_event($uid);
+        $this->assertNotEmpty($this->get_occurrences($master));
+        org_openpsa_mail_backend_unittest::flush();
+
+        // The client cancels the series: the dates that haven't started are gone
+        $backend->updateCalendarObject($user->id, $uid . '.ics', $this->ics($uid, [...$lines, 'STATUS:CANCELLED'], $override));
+        $this->assertCount(0, $this->get_occurrences($master));
+        $this->sudo($master->refresh(...));
+        $this->assertTrue(org_openpsa_calendar_recurrence::is_cancelled($master));
+        $this->assertNotEquals(0, $master->recurrenceUntil);
+        $this->assertLessThanOrEqual(time(), $master->recurrenceUntil);
+        $data = $backend->getCalendarObject($user->id, $uid . '.ics')['calendardata'];
+        $this->assertStringContainsString('STATUS:CANCELLED', $data);
+        // One "cancel" for the series
+        $mails = org_openpsa_mail_backend_unittest::flush();
+        $this->assertCount(1, $mails);
+        $this->assertStringContainsString($other->email, json_encode($mails[0]['recipients']));
+
+        // The client sends the same data again
+        $backend->updateCalendarObject($user->id, $uid . '.ics', $this->ics($uid, [...$lines, 'STATUS:CANCELLED'], $override));
+        $this->assertCount(0, $this->get_occurrences($master));
+        $this->assertCount(0, org_openpsa_mail_backend_unittest::flush());
+
+        // The series isn't extended anymore
+        $this->assertCount(0, (new org_openpsa_calendar_recurrence)->extend_all(strtotime('+1 year')));
+        $this->assertCount(0, $this->get_occurrences($master));
+
+        // The client restores the series
+        $backend->updateCalendarObject($user->id, $uid . '.ics', $this->ics($uid, [...$lines, 'STATUS:CONFIRMED'], $override));
+        $this->sudo($master->refresh(...));
+        $this->assertFalse(org_openpsa_calendar_recurrence::is_cancelled($master));
+        $this->assertSame(0, $master->recurrenceUntil);
+        $occurrences = $this->get_occurrences($master);
+        $this->assertNotEmpty($occurrences);
+        $this->assertSame('Moved', $occurrences[0]->title);
     }
 
     public function testNotifications_external_organizer()

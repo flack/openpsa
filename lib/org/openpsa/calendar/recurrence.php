@@ -31,6 +31,9 @@ use Sabre\VObject\Recur\NoInstancesException;
  * occurrence, and if a resource is already booked or no participant is left, the date is skipped
  * (added as EXDATE to the rule).
  *
+ * A series whose master VEVENT the client marked with STATUS:CANCELLED ends where it was cancelled:
+ * $materializedUntil is set to that time and no longer moves, the occurrences after it are deleted.
+ *
  * @package org.openpsa.calendar
  */
 class org_openpsa_calendar_recurrence
@@ -362,7 +365,8 @@ class org_openpsa_calendar_recurrence
     public function extend(org_openpsa_calendar_event_dba $master, int $until) : bool
     {
         if (   !$master->is_master()
-            || $until <= $master->materializedUntil) {
+            || $until <= $master->materializedUntil
+            || self::is_cancelled($master)) {
             return false;
         }
         $master->materializedUntil = $until;
@@ -505,6 +509,7 @@ class org_openpsa_calendar_recurrence
             if (   !isset($keep[$occurrence->id])
                 && !$this->is_frozen($occurrence)
                 && (   !$occurrence->recurrenceDetached
+                    || $occurrence->recurrenceId > $limit
                     || !$this->is_instance($master, $occurrence->recurrenceId))) {
                 $this->delete_quietly($occurrence);
             }
@@ -540,6 +545,15 @@ class org_openpsa_calendar_recurrence
     private function get_date(int $timestamp, DateTimeZone $tz) : string
     {
         return (new DateTimeImmutable('@' . $timestamp))->setTimezone($tz)->format('Y-m-d');
+    }
+
+    /**
+     * Whether the client cancelled the series (STATUS:CANCELLED on the master VEVENT of the stored copy)
+     */
+    public static function is_cancelled(org_openpsa_calendar_event_dba $master) : bool
+    {
+        $vevent = org_openpsa_calendar_vcal::get_stored_vevent($master);
+        return $vevent !== null && strtoupper((string) $vevent->STATUS) === 'CANCELLED';
     }
 
     /**
@@ -701,6 +715,8 @@ class org_openpsa_calendar_recurrence
     {
         if (   !$master->is_master()
             || $recurrence_id === $master->recurrenceId
+            // e.g. after the series was cancelled
+            || ($master->recurrenceUntil && $recurrence_id > $master->recurrenceUntil)
             || !$this->is_instance($master, $recurrence_id)) {
             debug_add('Ignoring override for ' . date('c', $recurrence_id) . ', event #' . $master->id . ' has no such occurrence', MIDCOM_LOG_INFO);
             return false;

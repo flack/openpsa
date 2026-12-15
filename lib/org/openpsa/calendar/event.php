@@ -262,6 +262,10 @@ class org_openpsa_calendar_event_dba extends midcom_core_dbaobject
         if (!$this->materializedUntil) {
             $this->materializedUntil = org_openpsa_calendar_recurrence::get_horizon();
         }
+        if (org_openpsa_calendar_recurrence::is_cancelled($this)) {
+            // The series ends where it was cancelled
+            $this->recurrenceUntil = $this->recurrenceUntil ? min($this->recurrenceUntil, $this->materializedUntil) : $this->materializedUntil;
+        }
         return true;
     }
 

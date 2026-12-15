@@ -24,6 +24,9 @@ use Sabre\VObject\Component\VEvent;
  *   refused because of conflicts, each occurrence is checked on its own instead
  * - Overrides with STATUS:CANCELLED become EXDATEs. The participants of dates cancelled like this
  *   are notified about the occurrence (the master's update notification doesn't mention it)
+ * - A master with STATUS:CANCELLED ends the series at the time it is cancelled: the occurrences that
+ *   haven't started yet are deleted, and the participants get one cancel notification for the series.
+ *   Setting another status again continues the series
  *
  * @package org.openpsa.calendar
  */
@@ -45,6 +48,7 @@ class org_openpsa_calendar_import
             }
         }
         $was_master = $event->is_master();
+        $was_cancelled = $was_master && org_openpsa_calendar_recurrence::is_cancelled($event);
         $occurrences = $was_master ? $this->get_upcoming_occurrences($event) : [];
         $notify = $this->send_notify && !org_openpsa_calendar_vcal::has_external_organizer($vevent, $owner_id);
 
@@ -56,6 +60,12 @@ class org_openpsa_calendar_import
         // Keep the client's copy, so that what OpenPSA doesn't understand (alarms etc.) survives
         $event->vCalSerialized = $vcalendar->serialize();
         $this->set_recurrence($event, $vevent, $overrides);
+        $series_cancelled = $event->recurrence !== '' && strtoupper((string) $vevent->STATUS) === 'CANCELLED';
+        if ($series_cancelled && !$was_cancelled) {
+            $event->materializedUntil = time();
+        } elseif (!$series_cancelled && $was_cancelled) {
+            $event->materializedUntil = org_openpsa_calendar_recurrence::get_horizon();
+        }
 
         $participants = $this->get_participants($vevent, $event, $owner_id);
         $event->participants = $participants;
@@ -83,6 +93,9 @@ class org_openpsa_calendar_import
             $this->save_occurrences($recurrence, $event, $overrides, $owner_id);
             if ($notify) {
                 $this->notify_cancelled($recurrence, $event, $occurrences);
+                if ($series_cancelled && $was_master && !$was_cancelled) {
+                    $this->notify_series_cancelled($event);
+                }
             }
         } elseif ($was_master) {
             // No longer recurring
@@ -199,6 +212,20 @@ class org_openpsa_calendar_import
                 }
             }
         }
+    }
+
+    /**
+     * Sends one cancel notification for the series to its participants
+     */
+    private function notify_series_cancelled(org_openpsa_calendar_event_dba $master)
+    {
+        $qb = org_openpsa_calendar_event_member_dba::new_query_builder();
+        $qb->add_constraint('eid', '=', $master->id);
+        midcom::get()->auth->request_sudo('org.openpsa.calendar');
+        foreach ($qb->execute() as $member) {
+            $member->notify('cancel', $master);
+        }
+        midcom::get()->auth->drop_sudo();
     }
 
     /**
