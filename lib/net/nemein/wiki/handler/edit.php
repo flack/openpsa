@@ -95,8 +95,26 @@ class net_nemein_wiki_handler_edit extends midcom_baseclasses_components_handler
         $parser = new net_nemein_wiki_parser($this->page);
         $preview = $parser->get_html();
 
-        midcom::get()->head->add_jscript('const wikipage_preview = ' . json_encode(['content' => '<div class="wiki_preview">' . $preview . '</div>']));
+        $style = 'background-image: url(\'data:image/svg+xml,' . rawurlencode($this->get_preview_watermark()) . '\')';
+        $content = '<div class="wiki_preview" style="' . $style . '">' . $preview . '</div>';
+
+        midcom::get()->head->add_jscript('const wikipage_preview = ' . json_encode(['content' => $content]));
         midcom::get()->head->add_jquery_state_script('$("form.datamanager2 .form").prepend(wikipage_preview.content)');
+    }
+
+    /**
+     * Tiled background SVG with the localized "PREVIEW" label
+     */
+    private function get_preview_watermark() : string
+    {
+        $label = mb_strtoupper($this->_l10n->get('preview'));
+        // squeeze long translations so they stay inside the tile
+        $length = mb_strlen($label) > 9 ? ' textLength="260" lengthAdjust="spacingAndGlyphs"' : '';
+
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">'
+            . '<text x="140" y="197" transform="rotate(-45 140 197)" text-anchor="middle" dominant-baseline="middle"'
+            . ' font-family="sans-serif" font-weight="bold" font-size="45" letter-spacing="1" fill="rgba(0,0,0,.07)"' . $length . '>'
+            . htmlspecialchars($label, ENT_XML1) . '</text></svg>';
     }
 
     public function _handler_change(Request $request, string $wikipage)
