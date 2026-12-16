@@ -110,7 +110,7 @@ class midgard_admin_asgard_navigation
                     $this->_draw_element($child, $label, $level);
                 }
                 if ($this->_is_collapsed($type, $data['total'])) {
-                    $this->_draw_collapsed_element($level, $type, $data['total']);
+                    $this->_draw_collapsed_element($level, $type, $data['total'], $object);
                 }
             }
             echo "</ul>\n";
@@ -155,29 +155,33 @@ class midgard_admin_asgard_navigation
         echo "</ul>\n";
     }
 
-    private function _draw_collapsed_element(int $level, string $type, int $total)
+    private function _draw_collapsed_element(int $level, string $type, int $total, ?object $parent = null)
     {
         $ref = midcom_helper_reflector::get($type);
-        if (!empty($this->_object_path[$level])) {
-            if ($this->_object_path[$level]->__mgdschema_class_name__ == $type) {
-                $object = $this->_object_path[$level];
-            } elseif ($level == 0) {
-                // this is the case where our object has parents, but we're in its type view directly
-                foreach ($this->_object_path as $candidate) {
-                    if ($candidate->__mgdschema_class_name__ == $type) {
-                        $object = $candidate;
-                        break;
-                    }
-                }
-            }
-
-            if (!empty($object) && empty($this->shown_objects[$object->guid])) {
-                $label = htmlspecialchars($ref->get_object_label($object));
-                $this->_draw_element($object, $label, $level);
-            }
+        if (   ($object = $this->find_path_object($type, $parent))
+            && empty($this->shown_objects[$object->guid])) {
+            $label = htmlspecialchars($ref->get_object_label($object));
+            $this->_draw_element($object, $label, $level);
         }
         $icon = midcom_helper_reflector::get_object_icon(new $type);
         echo '<li><a class="expand-type-children" href="?show_all_' . $type . '=1">' . $icon . ' ' . sprintf($this->_l10n->get('show all %s %s entries'), $total, $ref->get_class_label()) . '</a></li>';
+    }
+
+    /**
+     * Finds the object of the given type from the current object's path that is a
+     * direct child of $parent (or, without $parent, the first one of that type, which
+     * covers the case where our object has parents, but we're in its type view directly)
+     */
+    private function find_path_object(string $type, ?object $parent) : ?object
+    {
+        foreach ($this->_object_path as $i => $candidate) {
+            if (   $candidate->__mgdschema_class_name__ == $type
+                && (   $parent === null
+                    || ($i > 0 && $this->_object_path[$i - 1]->guid == $parent->guid))) {
+                return $candidate;
+            }
+        }
+        return null;
     }
 
     protected function _draw_element(object $object, string $label, int $level, bool $autoexpand = false)
