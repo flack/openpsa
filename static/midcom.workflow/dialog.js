@@ -71,11 +71,13 @@ function attach_to_parent_dialog(dialog) {
     }
     dialog.css('visibility', 'visible');
 
-    $(window).on('unload', function() {
+    function disable_buttons() {
         dialog.nextAll('.ui-dialog-buttonpane').find('button')
             .prop('disabled', true)
             .addClass('ui-state-disabled');
-    });
+    }
+
+    $(window).on('unload', disable_buttons);
 
     if ($('.midcom-view-toolbar li').length > 0) {
         $('.midcom-view-toolbar li').each(function() {
@@ -91,9 +93,17 @@ function attach_to_parent_dialog(dialog) {
         });
     }
 
-    var buttonset = dialog.nextAll('.ui-dialog-buttonpane').find('.ui-dialog-buttonset');
-
     if ($('.datamanager2 .form_toolbar > *').length > 0) {
+        let submitted = false;
+        $('form.datamanager2').on('submit', function(e) {
+            if (submitted) {
+                e.preventDefault();
+                return;
+            }
+            submitted = true;
+            disable_buttons();
+        });
+
         $('.datamanager2 .form_toolbar > *').each(function() {
             var btn = $(this);
             buttons.push({
@@ -107,11 +117,6 @@ function attach_to_parent_dialog(dialog) {
                             dialog.dialog('close');
                         }
                     } else {
-                        btn.closest('form').on('submit', function() {
-                            buttonset
-                                .find('.ui-button')
-                                .addClass('ui-state-disabled');
-                        });
                         btn.click();
                     }
                 }
