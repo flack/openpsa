@@ -71,11 +71,13 @@ function attach_to_parent_dialog(dialog) {
     }
     dialog.css('visibility', 'visible');
 
-    $(window).on('unload', function() {
+    function disable_buttons() {
         dialog.nextAll('.ui-dialog-buttonpane').find('button')
             .prop('disabled', true)
             .addClass('ui-state-disabled');
-    });
+    }
+
+    $(window).on('unload', disable_buttons);
 
     if ($('.midcom-view-toolbar li').length > 0) {
         $('.midcom-view-toolbar li').each(function() {
@@ -99,8 +101,7 @@ function attach_to_parent_dialog(dialog) {
                 return;
             }
             submitted = true;
-            dialog.nextAll('.ui-dialog-buttonpane').find('.ui-button')
-                .addClass('ui-state-disabled');
+            disable_buttons();
         });
 
         $('.datamanager2 .form_toolbar > *').each(function() {
