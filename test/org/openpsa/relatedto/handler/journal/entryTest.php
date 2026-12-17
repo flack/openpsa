@@ -58,7 +58,7 @@ class entryTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('org.openpsa.relatedto');
 
         $url = $this->run_relocate_handler('org.openpsa.contacts', '__mfa/org.openpsa.relatedto/journalentry/delete/' . $entry->guid . '/');
-        $this->assertEquals('', $url);
+        $this->assertEquals('__mfa/org.openpsa.relatedto/journalentry/' . self::$_object->guid . '/', $url);
 
         midcom::get()->auth->drop_sudo();
     }

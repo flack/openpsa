@@ -49,6 +49,7 @@ class org_openpsa_relatedto_handler_journal_list extends midcom_baseclasses_comp
             $this->_l10n->get('view related information')
         );
         $this->add_breadcrumb("", $this->_l10n->get('journal entries'));
+        midcom::get()->head->set_pagetitle($this->_l10n->get('journal entries'));
 
         return $this->show('show_entries_html');
     }

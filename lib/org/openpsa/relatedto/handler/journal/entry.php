@@ -61,7 +61,10 @@ class org_openpsa_relatedto_handler_journal_entry extends midcom_baseclasses_com
     public function _handler_delete(Request $request, string $guid)
     {
         $journal_entry = new org_openpsa_relatedto_journal_entry_dba($guid);
-        $workflow = $this->get_workflow('delete', ['object' => $journal_entry]);
+        $workflow = $this->get_workflow('delete', [
+            'object' => $journal_entry,
+            'success_url' => $this->router->generate('journal_entry', ['guid' => $journal_entry->linkGuid])
+        ]);
         return $workflow->run($request);
     }
 }

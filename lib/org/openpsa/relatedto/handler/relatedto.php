@@ -69,6 +69,7 @@ class org_openpsa_relatedto_handler_relatedto extends midcom_baseclasses_compone
         $this->add_breadcrumb($object_url, $object_label);
 
         $this->add_breadcrumb("", $this->_l10n->get('view related information'));
+        midcom::get()->head->set_pagetitle($this->_l10n->get('view related information'));
 
         // Load "Create X" buttons for all the related info
         $relatedto_button_settings = org_openpsa_relatedto_plugin::common_toolbar_buttons_defaults();
