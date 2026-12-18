@@ -148,8 +148,10 @@ const midcom_grid_resize = {
             midcom_grid_resize.maximize_height($('.ui-jqgrid-maximized'));
             midcom_grid_resize.fill_width($('.ui-jqgrid-maximized'));
         } else {
-            midcom_grid_resize.set_height($('.fill-height'), 'fill');
+            // crop first, so that fill and grow grids get whatever is left over
             midcom_grid_resize.set_height($('.crop-height'), 'crop');
+            midcom_grid_resize.set_height($('.fill-height'), 'fill');
+            midcom_grid_resize.set_height($('.grow-height'), 'grow');
             midcom_grid_resize.fill_width($('.full-width'));
         }
     },
@@ -273,7 +275,9 @@ const midcom_grid_resize = {
                 if (   grid_body.jqGrid('getGridParam', 'gridstate') === 'visible'
                     && $(this).is(':visible')) {
                     grid_heights[grid_body.attr('id')] = content_height;
-                    grid_minimums[grid_body.attr('id')] = midcom_grid_resize.get_minimum_height(grid_body, content_height);
+                    grid_minimums[grid_body.attr('id')] = (mode === 'grow')
+                        ? midcom_grid_resize.get_base_height(grid_body)
+                        : midcom_grid_resize.get_minimum_height(grid_body, content_height);
                     minimums_total += grid_minimums[grid_body.attr('id')];
                     grids_content_height += content_height;
                     container_nongrid_height -= grid_height;
@@ -281,6 +285,21 @@ const midcom_grid_resize = {
                 }
             }
         });
+
+        if (mode === 'crop') {
+            // fill and grow grids get only what crop grids don't use, so count them at their minimum
+            $('.fill-height, .grow-height').each(function() {
+                var grid_body = $("table.ui-jqgrid-btable", $(this));
+                if (   grid_body.length > 0
+                    && grid_body.jqGrid('getGridParam', 'gridstate') === 'visible'
+                    && $(this).is(':visible')) {
+                    var minimum = $(this).hasClass('grow-height')
+                        ? midcom_grid_resize.get_base_height(grid_body)
+                        : midcom_grid_resize.get_minimum_height(grid_body, grid_body.outerHeight());
+                    container_nongrid_height -= grid_body.parent().parent().height() - minimum;
+                }
+            });
+        }
 
         // empty space next to the grids (e.g. when a sibling column is taller) doesn't show up 
         // in the content height, so it has to be added separately
@@ -290,10 +309,14 @@ const midcom_grid_resize = {
 
         if (   grids_content_height === 0
             || available_space <= minimums_total) {
+            if (mode === 'grow') {
+                // go back to the original height when there's not enough space left
+                $.each(grid_minimums, set_param);
+            }
             return;
         }
 
-        if (available_space > grids_content_height && mode !== 'fill') {
+        if (available_space > grids_content_height && mode === 'crop') {
             $.each(grid_heights, function(grid_id, content_height) {
                 set_param(grid_id, content_height);
             });
@@ -330,6 +353,13 @@ const midcom_grid_resize = {
                 }
             }
         }
+    },
+    get_base_height: function(grid_body) {
+        // the height the grid was configured with, i.e. before we resized it
+        if (grid_body.data('base_height') === undefined) {
+            grid_body.data('base_height', parseInt(grid_body.jqGrid('getGridParam', 'height'), 10) || 0);
+        }
+        return grid_body.data('base_height');
     },
     get_minimum_height: function(grid_body, content_height) {
         const default_minimum = 21,

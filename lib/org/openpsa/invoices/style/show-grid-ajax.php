@@ -29,7 +29,7 @@ function calculate_total()
 </script>
 <?php
 $grid->set_option('scroll', 1);
-$grid->set_option('rowNum', 6);
+$grid->set_option('rowNum', 10);
 $grid->set_option('height', 120);
 $grid->set_option('viewrecords', true);
 $grid->set_option('url', $url);
@@ -62,6 +62,6 @@ $footer_data = [
 $grid->set_footer_data($footer_data);
 ?>
 
-<div class="org_openpsa_invoices <?php echo $classes ?> full-width">
+<div class="org_openpsa_invoices <?php echo $classes ?> full-width grow-height wait-for-resize">
 <?php $grid->render(); ?>
 </div>
