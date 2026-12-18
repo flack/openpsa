@@ -33,7 +33,8 @@ class schemaType extends AbstractType
             ->setAllowedTypes('schema', [schema::class, 'string'])
             ->setDefault('action', function (Options $options, $value) {
                 return $options['schema']->get('action');
-            });
+            })
+            ->setDefault('csrf_message', 'form may have already been submitted');
 
         $resolver->setNormalizer('csrf_protection', function (Options $options, $value) {
             foreach ($options['schema']->get('fields') as $config) {

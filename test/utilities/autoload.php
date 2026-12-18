@@ -15,4 +15,5 @@ require __DIR__ . '/testcase.php';
 require __DIR__ . '/directories.php';
 
 require __DIR__ . '/helpers/sessioning.php';
+require __DIR__ . '/helpers/csrf_token_storage.php';
 require __DIR__ . '/helpers/relocate.php';
