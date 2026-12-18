@@ -1,18 +1,16 @@
 #!/usr/bin/env php
 <?php
 
-//Some fiddling to get autoloader...
-$basedir = dirname(__DIR__, 4) . '/'; // installed as dependency
-
-if (!file_exists($basedir . 'vendor/autoload.php')) {
-    $basedir = dirname(__DIR__) . '/'; // installed as root package
-}
-if (!file_exists($basedir . 'vendor/autoload.php')) {
+// set by Composer's bin proxy when installed as dependency, otherwise we assume root package
+$path = $GLOBALS['_composer_autoload_path'] ?? dirname(__DIR__) . '/vendor/autoload.php';
+if (!file_exists($path)) {
     throw new \Exception('Composer autoloader could not be found');
 }
-require $basedir . 'vendor/autoload.php';
+require $path;
 
 use midcom\console\application;
+
+$basedir = realpath(Composer\InstalledVersions::getRootPackage()['install_path']) . '/';
 
 // we need the to register the mgdschema classes before starting midcom,
 if (!\midcom_connection::setup($basedir)) {
