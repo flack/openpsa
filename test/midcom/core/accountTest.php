@@ -43,8 +43,14 @@ class accountTest extends openpsa_testcase
         $account->set_username($username);
         $this->assertEquals($username, $account->get_username());
 
+        $this->assertTrue($account->is_active());
+
         $stat = $account->save();
         $this->assertTrue($stat);
+
+        $account->set_active(false);
+        $this->assertTrue($account->save());
+        $this->assertFalse((new midcom_core_account(self::$_person))->is_active());
 
         $new_username = uniqid(__FUNCTION__ . ' user');
         $account->set_username($new_username);

@@ -61,6 +61,21 @@ class accountTest extends openpsa_testcase
         midcom::get()->auth->drop_sudo();
     }
 
+    public function testHandler_edit_active()
+    {
+        $person = $this->create_user();
+        midcom::get()->auth->request_sudo('midgard.admin.user');
+        $guid = (new midcom_core_account($person))->get_guid();
+
+        $this->submit_dm_form('controller', ['active' => false], 'net.nehmer.static', '__mfa/asgard_midgard.admin.user/account/' . $guid . '/');
+        $this->assertFalse((new midcom_core_account($person))->is_active());
+
+        $this->submit_dm_form('controller', ['active' => true], 'net.nehmer.static', '__mfa/asgard_midgard.admin.user/account/' . $guid . '/');
+        $this->assertTrue((new midcom_core_account($person))->is_active());
+
+        midcom::get()->auth->drop_sudo();
+    }
+
     public function testHandler_create()
     {
         $person = $this->create_object(midcom_db_person::class);

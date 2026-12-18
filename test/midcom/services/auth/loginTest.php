@@ -56,4 +56,26 @@ class loginTest extends openpsa_testcase
         $this->assertNull($auth->user);
         $this->assertFalse($auth->is_valid_user());
     }
+
+    public function testLogin_inactive()
+    {
+        midcom::get()->auth->request_sudo('midcom.core');
+        $account = new midcom_core_account(self::$_person);
+        $account->set_active(false);
+        $this->assertTrue($account->save());
+        midcom::get()->auth->drop_sudo();
+
+        $auth = midcom::get()->auth;
+        $this->assertFalse($auth->login(self::$_username, self::$_password));
+        $this->assertNull($auth->user);
+        $this->assertNull(midcom_connection::login(self::$_username, '', true));
+
+        midcom::get()->auth->request_sudo('midcom.core');
+        $account->set_active(true);
+        $this->assertTrue($account->save());
+        midcom::get()->auth->drop_sudo();
+
+        $this->assertTrue($auth->login(self::$_username, self::$_password));
+        $auth->logout();
+    }
 }

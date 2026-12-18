@@ -14,6 +14,10 @@ Ihr Passwort wurde geändert. Ihr neues Passwort lautet __PASSWORD__
 Benutzerkonto %s hat keine Person
 ---STRINGEND
 
+---STRING active
+Aktiv
+---STRINGEND
+
 ---STRING add to group
 Zu Gruppe hinzufügen
 ---STRINGEND

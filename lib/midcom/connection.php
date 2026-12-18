@@ -80,6 +80,7 @@ class midcom_connection
         $login_tokens = [
             'login' => $username,
             'authtype' => midcom::get()->config->get('auth_type'),
+            'active' => true,
         ];
 
         try {

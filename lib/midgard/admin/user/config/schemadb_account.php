@@ -28,6 +28,12 @@ return [
                     ]
                  ]
             ],
+            'active' => [
+                'title' => 'active',
+                'storage' => null,
+                'type' => 'boolean',
+                'widget' => 'checkbox',
+            ],
             'username' => [
                 // COMPONENT-REQUIRED
                 'title' => 'username',

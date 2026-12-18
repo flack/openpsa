@@ -131,6 +131,16 @@ class midcom_core_account
         $this->_user->usertype = $type;
     }
 
+    public function set_active(bool $active)
+    {
+        $this->_user->active = $active;
+    }
+
+    public function is_active() : bool
+    {
+        return $this->_user->active;
+    }
+
     /**
      * @return midcom_db_person|midgard_person|null
      */
@@ -212,7 +222,6 @@ class midcom_core_account
         }
         $this->_user->authtype = midcom::get()->config->get('auth_type');
         $this->_user->set_person(new midgard_person($this->_person->guid));
-        $this->_user->active = true;
 
         return $this->_user->create();
     }
@@ -245,7 +254,9 @@ class midcom_core_account
         $qb->add_constraint('authtype', '=', midcom::get()->config->get('auth_type'));
         $result = $qb->execute();
         if (count($result) != 1) {
-            return new midgard_user();
+            $user = new midgard_user();
+            $user->active = true;
+            return $user;
         }
         return $result[0];
     }

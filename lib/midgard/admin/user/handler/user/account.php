@@ -108,7 +108,8 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
         $dm->set_defaults([
             'username' => $this->account->get_username(),
             'account' => $this->account->get_guid(),
-            'usertype' => $this->account->get_usertype()
+            'usertype' => $this->account->get_usertype(),
+            'active' => $this->account->is_active()
         ]);
         $data['controller'] = $dm->get_controller();
 
@@ -138,6 +139,7 @@ class midgard_admin_user_handler_user_account extends midcom_baseclasses_compone
             $this->account->set_password($data['password']);
         }
         $this->account->set_usertype($data['usertype']);
+        $this->account->set_active($data['active']);
         $this->account->save();
     }
 
