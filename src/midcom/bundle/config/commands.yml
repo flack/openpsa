@@ -16,6 +16,12 @@ services:
         tags:
             - {name: 'console.command'}
 
+    command.midcom.cleanup.accounts:
+        class: midcom\console\command\cleanup\accounts
+        arguments: ['@auth']
+        tags:
+            - {name: 'console.command'}
+
     command.midcom.cleanup.blobdir:
         class: midcom\console\command\cleanup\blobdir
         arguments: ['@auth', '@dbclassloader']
