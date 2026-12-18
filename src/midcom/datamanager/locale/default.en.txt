@@ -47,6 +47,10 @@ Unlocking the object failed, reason %s.
 File
 ---STRINGEND
 
+---STRING form may have already been submitted
+This form may have already been submitted. Please check before saving it again.
+---STRINGEND
+
 ---STRING form submit: cancel
 Cancel
 ---STRINGEND

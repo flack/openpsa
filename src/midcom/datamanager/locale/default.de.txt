@@ -47,6 +47,10 @@ Das Objekt konnte nicht entsperrt werden. Ursache: %s
 Datei
 ---STRINGEND
 
+---STRING form may have already been submitted
+Dieses Formular wurde möglicherweise bereits gesendet. Bitte prüfen Sie das, bevor Sie es erneut speichern.
+---STRINGEND
+
 ---STRING form submit: cancel
 Abbrechen
 ---STRINGEND

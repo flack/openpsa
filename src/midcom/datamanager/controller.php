@@ -65,6 +65,7 @@ class controller
         }
         if ($operation == self::SAVE) {
             $storage->save();
+            $this->remove_csrf_token();
         }
 
         if (in_array($operation, [self::CANCEL, self::SAVE])) {
@@ -143,6 +144,14 @@ class controller
 
             $renderer = $this->dm->get_renderer('form');
             echo $renderer->block($renderer->get_view(), 'form');
+        }
+    }
+
+    private function remove_csrf_token()
+    {
+        $config = $this->form->getConfig();
+        if ($config->getOption('csrf_protection')) {
+            $config->getOption('csrf_token_manager')->removeToken($config->getAttribute('csrf_token_id'));
         }
     }
 

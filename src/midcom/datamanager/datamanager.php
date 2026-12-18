@@ -15,6 +15,7 @@ use midcom\datamanager\storage\recreateable;
 use midcom\datamanager\extension\type\schemaType;
 use midcom\datamanager\extension\type\toolbarType;
 use midcom\datamanager\storage\container\container;
+use midcom\datamanager\storage\container\dbacontainer;
 use Symfony\Component\Form\FormBuilderInterface;
 
 /**
@@ -160,10 +161,14 @@ class datamanager
      */
     public function get_builder(?string $name = null) : FormBuilderInterface
     {
+        $name = $this->get_name($name);
+        $storage = $this->get_storage();
+        $guid = ($storage instanceof dbacontainer) ? $storage->get_value()->guid : null;
         $config = [
-            'schema' => $this->get_schema()
+            'schema' => $this->get_schema(),
+            'csrf_token_id' => $name . '_' . ($guid ?: $_SERVER['REQUEST_URI'] ?? '')
         ];
-        $builder = $this->get_factory()->createNamedBuilder($this->get_name($name), schemaType::class, options: $config);
+        $builder = $this->get_factory()->createNamedBuilder($name, schemaType::class, options: $config);
         $builder->add('form_toolbar', toolbarType::class, [
             'operations' => $this->schema->get('operations'),
             'index_method' => 'noindex'
