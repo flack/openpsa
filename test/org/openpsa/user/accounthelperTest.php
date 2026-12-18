@@ -13,7 +13,6 @@ use midcom_core_account;
 use midcom;
 use org_openpsa_user_accounthelper;
 use midcom_db_person;
-use Exception;
 use midcom_baseclasses_components_configuration;
 use midcom_services_at_entry_dba;
 use midcom_connection;
@@ -90,13 +89,12 @@ class accounthelperTest extends openpsa_testcase
         $this->assertTrue($helper->close_account());
         $account_after = new midcom_core_account($person);
 
-        // check that account password is empty and the parameter is set correctly
-        $this->assertEmpty($account_after->get_password());
-        $param = $person->get_parameter("org_openpsa_user_blocked_account", "account_password");
-        $this->assertEquals($password, $param);
+        // check that account is inactive and the password is untouched
+        $this->assertFalse($account_after->is_active());
+        $this->assertEquals($password, $account_after->get_password());
 
-        // test that account is blocked
-        $this->assertTrue($helper->is_blocked());
+        // permanently closed, so not (temporarily) blocked
+        $this->assertFalse($helper->is_blocked());
 
         // try closing again.. this should just return true
         $this->assertTrue($helper->close_account());
@@ -115,29 +113,20 @@ class accounthelperTest extends openpsa_testcase
         $password = $account->get_password();
 
         // close account
-        $this->assertFalse($helper->is_blocked());
         $this->assertTrue($helper->close_account());
-        $this->assertTrue($helper->is_blocked());
-        $account_blocked = new midcom_core_account($person);
-        $this->assertEmpty($account_blocked->get_password());
+        $this->assertFalse((new midcom_core_account($person))->is_active());
 
         // now try reopening it
         $helper->reopen_account();
         $account_after = new midcom_core_account($person);
 
-        // check that account password is set again and the parameter is deleted
-        $this->assertEquals($password, $account_after->get_password(), "Password should be set again");
-        $this->assertNull($person->get_parameter("org_openpsa_user_blocked_account", "account_password"), "Param should have been deleted");
+        // check that account is active again and the password is untouched
+        $this->assertTrue($account_after->is_active());
+        $this->assertEquals($password, $account_after->get_password());
 
-        // account is not blocked anymore
-        $this->assertFalse($helper->is_blocked());
-
-        // try reopening unblocked account
-        try {
-            $helper->reopen_account();
-            $this->fail("Reopening an unblocked account should throw an exception");
-        } catch (Exception) {
-        }
+        // reopening an unblocked account does nothing
+        $helper->reopen_account();
+        $this->assertTrue((new midcom_core_account($person))->is_active());
 
         midcom::get()->auth->drop_sudo();
     }
@@ -268,14 +257,10 @@ class accounthelperTest extends openpsa_testcase
         midcom::get()->auth->request_sudo('org.openpsa.user');
         $this->assertTrue($accounthelper->disable_account());
         $account = new midcom_core_account(self::$_user);
-        $this->assertEquals('', $account->get_password());
-        $this->assertEquals($password, self::$_user->get_parameter('org_openpsa_user_blocked_account', 'account_password'));
+        $this->assertFalse($account->is_active());
+        $this->assertEquals($password, $account->get_password());
 
-        $args = [
-            'guid' => self::$_user->guid,
-            'parameter_name' => 'org_openpsa_user_blocked_account',
-            'password' => 'account_password',
-        ];
+        $args = ['guid' => self::$_user->guid];
 
         $qb = midcom_services_at_entry_dba::new_query_builder();
         $qb->add_constraint('argumentsstore', '=', serialize($args));
@@ -283,7 +268,7 @@ class accounthelperTest extends openpsa_testcase
         $this->register_objects($result);
         $this->assertCount(1, $result);
 
-        $account->set_password($accounthelper->generate_safe_password());
+        $account->set_active(true);
         $account->save();
         midcom::get()->auth->drop_sudo();
     }

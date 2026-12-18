@@ -16,7 +16,7 @@ class org_openpsa_user_interface extends midcom_baseclasses_components_interface
     /**
      * Function to unblock an account after too many failed to login attempts
      *
-     * @param array $args Contains the guid, parameter & parameter names to get username & password
+     * @param array $args Contains the person guid
      */
     public function reopen_account(array $args, midcom_baseclasses_components_cron_handler $handler) : bool
     {

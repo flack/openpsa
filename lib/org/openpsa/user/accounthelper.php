@@ -74,7 +74,7 @@ class org_openpsa_user_accounthelper
         $account = $this->get_account();
 
         //an account already existing?
-        if ($account->get_password()) {
+        if ($account->get_guid()) {
             $this->errstr = "Creating new account for existing account is not possible";
             return false;
         }
@@ -335,35 +335,23 @@ class org_openpsa_user_accounthelper
      */
     public function disable_account() : bool
     {
-        $account = $this->get_account();
-
         $timeframe_minutes = $this->_config->get('password_block_timeframe_min');
 
         if ($timeframe_minutes == 0) {
             return false;
         }
         $release_time = time() + ($timeframe_minutes * 60);
-        $args = [
-            'guid' => $this->person->guid,
-            'parameter_name' => 'org_openpsa_user_blocked_account',
-            'password' => 'account_password',
-        ];
 
-        $qb = midcom_services_at_entry_dba::new_query_builder();
-        $qb->add_constraint('argumentsstore', '=', serialize($args));
-        $qb->add_constraint('status', '=', midcom_services_at_entry_dba::SCHEDULED);
-        if ($entry = $qb->get_result(0)) {
+        if ($entry = $this->get_reopen_entry()) {
             //the account is already blocked, so we just extend the block's duration
             $entry->start = $release_time;
-            return $entry->update();
-        }
-
-        if (!midcom_services_at_interface::register($release_time, $this->_component, 'reopen_account', $args)) {
+            if (!$entry->update()) {
+                return false;
+            }
+        } elseif (!midcom_services_at_interface::register($release_time, $this->_component, 'reopen_account', ['guid' => $this->person->guid])) {
             throw new midcom_error("Failed to register interface for re_open the user account, last Midgard error was: " . midcom_connection::get_error_string());
         }
-        $this->person->set_parameter("org_openpsa_user_blocked_account", "account_password", $account->get_password());
-        $account->set_password('', false);
-        return $account->save();
+        return $this->close_account();
     }
 
     /**
@@ -385,13 +373,12 @@ class org_openpsa_user_accounthelper
     {
         $account = $this->get_account();
 
-        if (!$account->get_password()) {
+        if (!$account->is_active()) {
             // the account is already blocked, so skip the rest
             return true;
         }
 
-        $this->person->set_parameter("org_openpsa_user_blocked_account", "account_password", $account->get_password());
-        $account->set_password('', false);
+        $account->set_active(false);
         return $account->save();
     }
 
@@ -400,25 +387,31 @@ class org_openpsa_user_accounthelper
      */
     public function reopen_account()
     {
-        $account = new midcom_core_account($this->person);
-        if ($account->get_password()) {
-            debug_add('Account for person #' . $this->person->id . ' does have a password already');
-        } else {
-            $account->set_password($this->person->get_parameter('org_openpsa_user_blocked_account', 'account_password'), false);
-            if (!$account->save()) {
-                throw new midcom_error('Failed to save account: ' . midcom_connection::get_error_string());
-            }
+        $account = $this->get_account();
+        if ($account->is_active()) {
+            debug_add('Account for person #' . $this->person->id . ' is active already');
+            return;
         }
-
-        $this->person->delete_parameter('org_openpsa_user_blocked_account', 'account_password');
+        $account->set_active(true);
+        if (!$account->save()) {
+            throw new midcom_error('Failed to save account: ' . midcom_connection::get_error_string());
+        }
     }
 
     /**
-     * Determine if an account is blocked
+     * Determine if an account is temporarily blocked because of too many failed login attempts
      */
     public function is_blocked() : bool
     {
-        return !empty($this->person->get_parameter("org_openpsa_user_blocked_account", "account_password"));
+        return !$this->get_account()->is_active() && $this->get_reopen_entry() !== null;
+    }
+
+    private function get_reopen_entry() : ?midcom_services_at_entry_dba
+    {
+        $qb = midcom_services_at_entry_dba::new_query_builder();
+        $qb->add_constraint('argumentsstore', '=', serialize(['guid' => $this->person->guid]));
+        $qb->add_constraint('status', '=', midcom_services_at_entry_dba::SCHEDULED);
+        return $qb->get_result(0);
     }
 
     public static function get_person_by_formdata(array $data) : ?midcom_db_person
