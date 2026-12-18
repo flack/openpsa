@@ -39,6 +39,7 @@ $_SERVER = [
 ];
 
 midcom::register_service_class('session', mock_sessioning::class);
+midcom::register_service_class('form.csrf_token_storage', mock_csrf_token_storage::class);
 
 $midcom = midcom::init('test', true);
 
