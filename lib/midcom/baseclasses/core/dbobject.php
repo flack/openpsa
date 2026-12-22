@@ -296,13 +296,11 @@ class midcom_baseclasses_core_dbobject
             }
         }
 
-        $query = new midgard_query_builder('midgard_parameter');
-        $query->add_constraint('parentguid', '=', $object->guid);
-        foreach ($query->execute() as $parameter) {
-            if (!$parameter->delete()) {
-                debug_add("Failed to delete parameter ID {$parameter->id}: " . midcom_connection::get_error_string(), MIDCOM_LOG_ERROR);
-                return false;
-            }
+        midcom_connection::set_error(MGD_ERR_OK);
+        $object->delete_parameters();
+        if (midcom_connection::get_error() !== MGD_ERR_OK) {
+            debug_add("Failed to delete parameters: " . midcom_connection::get_error_string(), MIDCOM_LOG_ERROR);
+            return false;
         }
 
         $qb = new midgard_query_builder('midcom_core_privilege_db');
