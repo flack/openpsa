@@ -6,7 +6,7 @@ if ($data['disabled']) {
 }
 
 if ($data['id'] === $data['group']->owner) {
-    $constraint = ' selected="selected"';
+    $constraint = ' checked="checked"';
 }
 ?>
     <li>

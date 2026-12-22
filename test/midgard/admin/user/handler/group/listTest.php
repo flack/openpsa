@@ -11,7 +11,6 @@ namespace test\midgard\admin\user\handler\group;
 use openpsa_testcase;
 use midcom;
 use midcom_db_group;
-use midgard_admin_user_handler_group_list;
 
 /**
  * OpenPSA testcase
@@ -47,18 +46,33 @@ class listTest extends openpsa_testcase
         midcom::get()->auth->drop_sudo();
     }
 
-    public function test_belongs_to()
+    public function testHandler_move_disabled_targets()
     {
-        $root = $this->create_object(midcom_db_group::class);
-        $child = $this->create_object(midcom_db_group::class, ['owner' => $root->id]);
-        $grandchild = $this->create_object(midcom_db_group::class, ['owner' => $child->id]);
+        $parent = $this->create_object(midcom_db_group::class, ['official' => 'move parent']);
+        $before = $this->create_object(midcom_db_group::class, ['owner' => $parent->id, 'official' => 'move a']);
+        $group = $this->create_object(midcom_db_group::class, ['owner' => $parent->id, 'official' => 'move b']);
+        $child = $this->create_object(midcom_db_group::class, ['owner' => $group->id, 'official' => 'move b child']);
+        $grandchild = $this->create_object(midcom_db_group::class, ['owner' => $child->id, 'official' => 'move b grandchild']);
+        $after = $this->create_object(midcom_db_group::class, ['owner' => $parent->id, 'official' => 'move c']);
 
-        $other = $this->create_object(midcom_db_group::class);
+        midcom::get()->auth->request_sudo('midgard.admin.user');
+        $data = $this->run_handler('net.nehmer.static', '__mfa/asgard_midgard.admin.user/group/move/' . $group->guid . '/');
+        $content = $data['__openpsa_testcase_response']->getContent();
+        midcom::get()->auth->drop_sudo();
 
-        $this->assertTrue(midgard_admin_user_handler_group_list::belongs_to($root->id, $root->id));
-        $this->assertTrue(midgard_admin_user_handler_group_list::belongs_to($child->id, $root->id));
-        $this->assertTrue(midgard_admin_user_handler_group_list::belongs_to($grandchild->id, $root->id));
-        $this->assertFalse(midgard_admin_user_handler_group_list::belongs_to($root->id, $other->id));
-        $this->assertFalse(midgard_admin_user_handler_group_list::belongs_to($grandchild->id, $other->id));
+        foreach ([$group, $child, $grandchild] as $disabled) {
+            $this->assertStringContainsString('disabled="disabled"', $this->get_radio($content, $disabled), $disabled->official);
+        }
+        foreach ([$parent, $before, $after] as $enabled) {
+            $this->assertStringNotContainsString('disabled', $this->get_radio($content, $enabled), $enabled->official);
+        }
+        $this->assertStringContainsString('checked="checked"', $this->get_radio($content, $parent));
+        $this->assertStringNotContainsString('checked', $this->get_radio($content, $before));
+    }
+
+    private function get_radio(string $content, midcom_db_group $group) : string
+    {
+        $this->assertSame(1, preg_match('/<input [^>]*id="midgard_admin_user_move_group_' . $group->guid . '"[^>]*>/', $content, $matches), $group->official . ' not found');
+        return $matches[0];
     }
 }

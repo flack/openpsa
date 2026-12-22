@@ -115,6 +115,9 @@ class midgard_admin_user_handler_group_list extends midcom_baseclasses_component
      */
     public static function list_groups(int $id, array &$data, bool $move = false)
     {
+        // Set by the parent level when we're called recursively from the style element
+        $parent_disabled = $data['disabled'] ?? false;
+
         $mc = midcom_db_group::new_collector('owner', $id);
 
         // Set the order
@@ -141,7 +144,7 @@ class midgard_admin_user_handler_group_list extends midcom_baseclasses_component
             // Show the group
             if ($move) {
                 // Prevent moving owner to any of its children
-                $data['disabled'] = self::belongs_to($data['id'], $data['group']->id);
+                $data['disabled'] = $parent_disabled || $data['id'] === $data['group']->id;
 
                 midcom_show_style('midgard-admin-user-group-list-group-move');
             } else {
@@ -151,19 +154,5 @@ class midgard_admin_user_handler_group_list extends midcom_baseclasses_component
 
         // Group footer
         midcom_show_style('midgard-admin-user-group-list-footer');
-    }
-
-    /**
-     * Internal helper to check if the requested group belongs to the haystack
-     */
-    public static function belongs_to(int $id, int $owner) : bool
-    {
-        if ($id === $owner) {
-            return true;
-        }
-        $qb = midcom_db_group::new_query_builder();
-        $qb->add_constraint('id', '=', $id);
-        $qb->add_constraint('owner', 'INTREE', $owner);
-        return $qb->count() > 0;
     }
 }
