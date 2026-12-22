@@ -165,18 +165,6 @@ abstract class midcom_core_query
         if ($value === null) {
             throw new midcom_error("Cannot add constraint on field '{$field}' with null value.");
         }
-        // Deal with empty arrays, which would produce invalid queries
-        // This is done here to avoid repetitive code in callers, and because
-        // it's easy enough to generalize: IN empty set => always false, NOT IN empty set => always true
-        if ($value === []) {
-            if ($operator == 'NOT IN') {
-                return;
-            }
-            if ($operator == 'IN') {
-                $this->add_constraint('id', '=', 0);
-                return;
-            }
-        }
         if (!$this->_query->add_constraint($field, $operator, $value)) {
             debug_add("Class = '{$this->_real_class}, Field = '{$field}', Operator = '{$operator}'");
             throw new midcom_error("Failed to execute add_constraint: " . midcom_connection::get_error_string());

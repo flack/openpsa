@@ -103,9 +103,6 @@ class dbacollection extends delayed
 
         $identifier = $this->config['type_config']['master_is_id'] ? 'id' : 'guid';
         foreach ($qb->execute() as $object) {
-            // @todo This effectively calls em->detach() so that we have unmanaged entities
-            // for the change detection later. Should be handled by midgard-portable eventually
-            $object->refresh();
             $result[$object->$identifier] = new dbacontainer($this->schema, $object, []);
         }
 
