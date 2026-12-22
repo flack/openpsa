@@ -252,15 +252,15 @@ abstract class midcom_core_dbaobject
     {
         return $this->__object->has_attachments();
     }
-    public function find_attachments(array $constraints)
+    public function find_attachments(array $constraints = [])
     {
         return $this->__object->find_attachments($constraints);
     }
-    public function delete_attachments(array $constraints)
+    public function delete_attachments(array $constraints = [])
     {
         return $this->__object->delete_attachments($constraints);
     }
-    public function purge_attachments(array $constraints)
+    public function purge_attachments(array $constraints = [])
     {
         return $this->__object->purge_attachments($constraints);
     }
@@ -268,15 +268,15 @@ abstract class midcom_core_dbaobject
     {
         return $this->__object->has_parameters();
     }
-    public function find_parameters(array $constraints)
+    public function find_parameters(array $constraints = [])
     {
         return $this->__object->find_parameters($constraints);
     }
-    public function delete_parameters(array $constraints)
+    public function delete_parameters(array $constraints = [])
     {
         return $this->__object->delete_parameters($constraints);
     }
-    public function purge_parameters(array $constraints)
+    public function purge_parameters(array $constraints = [])
     {
         return $this->__object->purge_parameters($constraints);
     }
