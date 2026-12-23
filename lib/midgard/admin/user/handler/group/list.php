@@ -124,6 +124,7 @@ class midgard_admin_user_handler_group_list extends midcom_baseclasses_component
         $mc->add_order('metadata.score', 'DESC');
         $mc->add_order('official');
         $mc->add_order('name');
+        $mc->add_order('id');
 
         $groups = $mc->get_rows(['name', 'official', 'id']);
 
@@ -139,7 +140,7 @@ class midgard_admin_user_handler_group_list extends midcom_baseclasses_component
         foreach ($groups as $guid => $array) {
             $data['guid'] = $guid;
             $data['id'] = $array['id'];
-            $data['title'] = $array['official'] ?: $array['name'] ?: $data['l10n_midcom']->get('unknown');
+            $data['title'] = $array['official'] ?: $array['name'] ?: "Group #{$array['id']}";
 
             // Show the group
             if ($move) {
